@@ -68,6 +68,14 @@ if datasets:
 st.divider()
 
 # ── Dataset selector ────────────────────────────────────────────────────────────
+if not datasets:
+    st.info(
+        "⚠️ Data Quality report not found.\n\n"
+        "Run `python scripts/train.py` from the project root to generate all dashboard artifacts, "
+        "then refresh this page."
+    )
+    st.stop()
+
 selected_ds = st.selectbox("Select Dataset", list(datasets.keys()))
 ds = datasets[selected_ds]
 

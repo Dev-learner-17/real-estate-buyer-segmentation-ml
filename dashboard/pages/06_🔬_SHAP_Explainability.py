@@ -44,6 +44,15 @@ dep_df    = load_shap_dependence()
 int_df    = load_shap_interactions()
 drivers   = load_top_drivers()
 
+# ── Early exit guard ──────────────────────────────────────────────────────────
+if shap_imp.empty:
+    st.info(
+        "⚠️ SHAP artifacts not found.\n\n"
+        "Run `python scripts/train.py` from the project root to generate all dashboard artifacts, "
+        "then refresh this page."
+    )
+    st.stop()
+
 # ── Explainability intro ─────────────────────────────────────────────────────────
 st.markdown("""
 <div class="callout callout-info">
@@ -57,7 +66,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ── Top KPIs ───────────────────────────────────────────────────────────────────
-top_feat = shap_imp.iloc[0] if not shap_imp.empty else {}
+top_feat = shap_imp.iloc[0].to_dict() if not shap_imp.empty else {}
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Top SHAP Feature",    str(top_feat.get("feature", "N/A")))
 c2.metric("Top Mean |SHAP|",     f"{top_feat.get('mean_abs_shap', 0):.4f}")

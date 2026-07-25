@@ -18,7 +18,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from src.config.settings import BRAND_ACCENT, BRAND_BG, BRAND_CARD, fmt_money, fmt_num
-from streamlit_dashboard.utils.data_loader import (
+from src.utils.data_loader import (
     load_model_a_metrics, load_model_b_metrics, load_model_c_metrics
 )
 
