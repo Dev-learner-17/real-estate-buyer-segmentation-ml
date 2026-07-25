@@ -53,6 +53,22 @@ jobs:
       - name: Test Container Startup
         run: |
           docker run -d -p 8501:8501 --name dashboard-test parcl-dashboard:test
-          sleep 10
-          curl -f http://localhost:8501/_stcore/health || exit 1
+          
+          # Wait up to 60 seconds for the service to be ready
+          for i in {1..30}; do
+            if curl -f http://localhost:8501/_stcore/health 2>/dev/null; then
+              echo "Container is healthy"
+              break
+            fi
+            echo "Attempt $i: Waiting for container to be ready..."
+            sleep 2
+          done
+          
+          # Final check and log dump on failure
+          if ! curl -f http://localhost:8501/_stcore/health; then
+            echo "Container failed health check. Logs:"
+            docker logs dashboard-test
+            exit 1
+          fi
+          
           docker stop dashboard-test
