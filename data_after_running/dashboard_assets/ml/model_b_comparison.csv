@@ -1,0 +1,5 @@
+Model,CV_AUC,Winner
+Logistic,0.5609,True
+XGBoost,0.5529,False
+LightGBM,0.5479,False
+RandomForest,0.5367,False

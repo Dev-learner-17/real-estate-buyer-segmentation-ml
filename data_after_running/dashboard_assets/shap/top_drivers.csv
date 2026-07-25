@@ -1,0 +1,6 @@
+feature,mean_abs_shap,rank,pct,direction
+txn_month_cos,0.085858,7,24.53,Increases investment intent
+unit_is_office,0.069238,3,19.78,Decreases investment intent
+txn_year,0.053186,8,15.2,Increases investment intent
+tower_number,0.051428,4,14.69,Decreases investment intent
+unit_number,0.041905,5,11.97,Increases investment intent

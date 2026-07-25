@@ -6,7 +6,7 @@ from src.serving.schemas import HealthResponse
 app = FastAPI(
     title="Parcl Enterprise API",
     description="Data Serving layer for Parcl Dashboard",
-    version="3.0.1"
+    version="3.0.1",
 )
 
 app.add_middleware(
@@ -18,6 +18,7 @@ app.add_middleware(
 )
 
 app.include_router(kpis.router, prefix="/api/v1")
+
 
 @app.get("/api/health", response_model=HealthResponse, tags=["System"])
 async def health_check():

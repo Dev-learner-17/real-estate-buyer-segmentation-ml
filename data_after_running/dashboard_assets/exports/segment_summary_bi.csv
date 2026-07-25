@@ -1,0 +1,5 @@
+segment_code,segment_name,count,avg_age,avg_price,total_revenue,invest_pct,loan_pct,avg_inv_score,avg_intent_proba,avg_rfm
+C1,Global Investors,746,56.137,338277.644,252355122.554,30.7,0.0,47.472,0.3,7.236
+C2,First-Time Buyers,579,54.657,345983.634,200324523.867,33.3,100.0,40.316,0.297,8.42
+C3,Corporate Buyers,103,48.028,344854.974,35520062.29,35.0,41.7,47.857,0.319,9.359
+C4,Luxury Investors,572,58.683,360105.25,205980203.028,27.4,19.9,56.568,0.316,12.245

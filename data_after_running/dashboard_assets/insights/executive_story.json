@@ -1,0 +1,12 @@
+{
+  "executive_summary": "The real estate portfolio comprises 2,000 buyer profiles across 10 markets, with a total evaluated value of $694.2M. Four buyer archetypes have been identified via K-Means clustering: Global Investors, First-Time Buyers, Corporate Buyers, and Luxury Investors. The Luxury Investors segment achieves the highest average investment score (56.6/100), while First-Time Buyers represent the largest concentration of loan-dependent buyers. Property price forecasting (Ridge Regression, R\u00b2 = 0.9399, MAE = $27,042) provides reliable automated valuations. Buyer segment classification (LightGBM, Weighted F1 = 0.6409) enables real-time lead scoring at registration.",
+  "opportunities": [
+    "Target Luxury Investors with premium property launches to maximise investment score conversion.",
+    "Expand mortgage partnership programmes for First-Time Buyers to capitalise on loan dependency."
+  ],
+  "risks": [
+    "Elevated loan exposure in First-Time Buyers cohort creates interest rate sensitivity.",
+    "Premium Listing Detector is experimental \u2014 do not deploy in automated decision loops."
+  ],
+  "generated_at": "2026-07-25T11:26:21.475458"
+}

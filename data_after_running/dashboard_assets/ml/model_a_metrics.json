@@ -1,0 +1,30 @@
+{
+  "model": "Property Price Forecasting [LinearBaseline]",
+  "winner": "LinearBaseline",
+  "target": "log1p(sale_price_usd)",
+  "features": [
+    "floor_area_sqft",
+    "log_area",
+    "unit_is_office",
+    "tower_number",
+    "unit_number",
+    "txn_month_sin",
+    "txn_month_cos",
+    "txn_year"
+  ],
+  "n_train": 7305,
+  "cv_folds": 5,
+  "cv_r2_mean": 0.9399,
+  "r2": 0.9399,
+  "cv_r2_std": 0.0034,
+  "mae_usd": 27042.0,
+  "mae": 27042.0,
+  "model_comparison": {
+    "LinearBaseline": 0.9399316055547171,
+    "RandomForest": 0.9365595282002481,
+    "XGBoost": 0.9391961516306854,
+    "LightGBM": 0.9391754385681292
+  },
+  "leakage_check": "CLEAN \u2014 price_per_sqft removed (derived from target)",
+  "generated_at": "2026-07-25T11:39:16.119888"
+}

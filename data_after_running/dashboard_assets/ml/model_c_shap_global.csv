@@ -1,0 +1,8 @@
+feature,mean_abs_shap,rank,pct
+loan_flag,0.103577,3,41.43
+country,0.081082,5,32.43
+n_properties,0.017758,6,7.1
+satisfaction,0.017579,4,7.03
+corp_flag,0.013848,2,5.54
+age,0.008934,1,3.57
+rfm_total,0.007223,7,2.89

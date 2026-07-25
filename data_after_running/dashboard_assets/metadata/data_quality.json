@@ -1,0 +1,190 @@
+{
+  "datasets": {
+    "Buyer Profiles": {
+      "name": "Buyer Profiles",
+      "n_rows": 2000,
+      "n_cols": 22,
+      "duplicates": 0,
+      "missing_values": {},
+      "outliers_iqr": {
+        "age": 0,
+        "n_properties": 51,
+        "avg_price": 15,
+        "avg_area": 1,
+        "avg_price_psf": 19,
+        "satisfaction": 0,
+        "loan_flag": 0,
+        "corp_flag": 103,
+        "recency_days": 8,
+        "frequency": 51,
+        "rfm_total": 0,
+        "cluster_km": 0,
+        "investment_score": 2,
+        "gmm_uncertainty": 402,
+        "intent_proba_cal": 114,
+        "investment_pct": 0
+      },
+      "feature_distributions": {
+        "age": {
+          "mean": 56.0191,
+          "median": 56.6,
+          "std": 17.3493,
+          "min": 25.5,
+          "max": 95.3,
+          "skew": -0.0017
+        },
+        "n_properties": {
+          "mean": 3.6525,
+          "median": 4.0,
+          "std": 0.8397,
+          "min": 3.0,
+          "max": 13.0,
+          "skew": 3.1364
+        },
+        "avg_price": {
+          "mean": 347089.9559,
+          "median": 341523.3833,
+          "std": 69721.8218,
+          "min": 154537.3167,
+          "max": 563423.5,
+          "skew": 0.3862
+        },
+        "avg_area": {
+          "mean": 1147.4797,
+          "median": 1129.1767,
+          "std": 219.9226,
+          "min": 564.01,
+          "max": 1800.45,
+          "skew": 0.298
+        },
+        "avg_price_psf": {
+          "mean": 302.5094,
+          "median": 302.2653,
+          "std": 15.9696,
+          "min": 246.9219,
+          "max": 373.7449,
+          "skew": 0.0665
+        },
+        "satisfaction": {
+          "mean": 3.029,
+          "median": 3.0,
+          "std": 1.4136,
+          "min": 1.0,
+          "max": 5.0,
+          "skew": -0.0407
+        },
+        "loan_flag": {
+          "mean": 0.368,
+          "median": 0.0,
+          "std": 0.4824,
+          "min": 0.0,
+          "max": 1.0,
+          "skew": 0.5478
+        },
+        "corp_flag": {
+          "mean": 0.0515,
+          "median": 0.0,
+          "std": 0.2211,
+          "min": 0.0,
+          "max": 1.0,
+          "skew": 4.0616
+        },
+        "recency_days": {
+          "mean": 183.529,
+          "median": 154.0,
+          "std": 149.9961,
+          "min": 1.0,
+          "max": 670.0,
+          "skew": 0.7295
+        },
+        "frequency": {
+          "mean": 3.6525,
+          "median": 4.0,
+          "std": 0.8397,
+          "min": 3.0,
+          "max": 13.0,
+          "skew": 3.1364
+        },
+        "rfm_total": {
+          "mean": 9.1205,
+          "median": 9.0,
+          "std": 2.9682,
+          "min": 3.0,
+          "max": 15.0,
+          "skew": -0.0688
+        },
+        "cluster_km": {
+          "mean": 1.6555,
+          "median": 2.0,
+          "std": 1.1737,
+          "min": 0.0,
+          "max": 3.0,
+          "skew": -0.3826
+        },
+        "investment_score": {
+          "mean": 48.0214,
+          "median": 48.19,
+          "std": 13.1933,
+          "min": 7.81,
+          "max": 88.88,
+          "skew": -0.0109
+        },
+        "gmm_uncertainty": {
+          "mean": 0.0002,
+          "median": 0.0,
+          "std": 0.0065,
+          "min": 0.0,
+          "max": 0.2868,
+          "skew": 43.283
+        },
+        "intent_proba_cal": {
+          "mean": 0.3046,
+          "median": 0.319,
+          "std": 0.0601,
+          "min": 0.0417,
+          "max": 0.6178,
+          "skew": -0.2453
+        },
+        "investment_pct": {
+          "mean": 0.3075,
+          "median": 0.0,
+          "std": 0.4616,
+          "min": 0.0,
+          "max": 1.0,
+          "skew": 0.8349
+        }
+      },
+      "class_balance": {
+        "investors": 615,
+        "home_buyers": 1385,
+        "investor_pct": 30.8
+      }
+    },
+    "Raw Clients": {
+      "name": "Raw Clients",
+      "n_rows": 2000,
+      "n_cols": 12,
+      "duplicates": 0,
+      "missing_values": {},
+      "outliers_iqr": {
+        "satisfaction_score": 0
+      },
+      "feature_distributions": {
+        "satisfaction_score": {
+          "mean": 3.029,
+          "median": 3.0,
+          "std": 1.4136,
+          "min": 1.0,
+          "max": 5.0,
+          "skew": -0.0407
+        }
+      },
+      "class_balance": {
+        "investors": 0,
+        "home_buyers": 2000,
+        "investor_pct": 0.0
+      }
+    }
+  },
+  "generated_at": "2026-07-25T11:26:21.491647"
+}

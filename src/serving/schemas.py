@@ -1,9 +1,11 @@
 from pydantic import BaseModel, Field
 from typing import Dict, List, Optional, Any
 
+
 class HealthResponse(BaseModel):
     status: str
     version: str
+
 
 class KPIResponse(BaseModel):
     total_revenue: float
@@ -14,6 +16,7 @@ class KPIResponse(BaseModel):
     corporate_rate: float
     countries: int
 
+
 class ModelMetricsResponse(BaseModel):
     r2: float
     mae: float
@@ -21,6 +24,7 @@ class ModelMetricsResponse(BaseModel):
     f1: float
     f1_weighted: float
     Model_Type: str
+
 
 class AlertResponse(BaseModel):
     severity: str

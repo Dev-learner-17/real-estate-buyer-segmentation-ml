@@ -3,6 +3,7 @@ components/kpi_cards.py
 ========================
 Reusable KPI card renderer using native Streamlit + injected CSS.
 """
+
 import streamlit as st
 from src.config.settings import SEGMENT_COLORS
 
@@ -26,11 +27,12 @@ def kpi_card(
 ) -> None:
     """Render a single glassmorphism KPI card."""
     delta_color = "#2EA043" if delta_positive else "#F85149"
-    delta_html  = (
+    delta_html = (
         f'<div class="kpi-delta" style="color:{delta_color}">'
-        f'{_delta_arrow(1 if delta_positive else -1)} {delta}'
+        f"{_delta_arrow(1 if delta_positive else -1)} {delta}"
         f"</div>"
-        if delta else ""
+        if delta
+        else ""
     )
     st.markdown(
         f"""
@@ -61,7 +63,7 @@ def segment_badge(segment_name: str) -> str:
     color = SEGMENT_COLORS.get(segment_name, "#888")
     return (
         f'<span style="background:{color}22;color:{color};'
-        f'border:1px solid {color};border-radius:4px;'
+        f"border:1px solid {color};border-radius:4px;"
         f'padding:2px 8px;font-size:0.75rem;font-weight:600;">'
         f"{segment_name}</span>"
     )
@@ -71,14 +73,14 @@ def tier_badge(tier: str) -> str:
     """Return HTML badge for an investment tier."""
     colors = {
         "Platinum": "#E8E8FF",
-        "Gold":     "#FFD700",
-        "Silver":   "#C0C0C0",
-        "Bronze":   "#CD7F32",
+        "Gold": "#FFD700",
+        "Silver": "#C0C0C0",
+        "Bronze": "#CD7F32",
     }
     color = colors.get(tier, "#888")
     return (
         f'<span style="background:{color}22;color:{color};'
-        f'border:1px solid {color};border-radius:4px;'
+        f"border:1px solid {color};border-radius:4px;"
         f'padding:2px 8px;font-size:0.75rem;font-weight:600;">'
         f"{tier}</span>"
     )
@@ -87,15 +89,15 @@ def tier_badge(tier: str) -> str:
 def insight_card(
     title: str,
     body: str,
-    card_type: str = "opportunity",   # opportunity | risk | recommendation
+    card_type: str = "opportunity",  # opportunity | risk | recommendation
     index: int = 1,
 ) -> None:
     """Render an executive insight card."""
     type_cfg = {
-        "opportunity":    {"icon": "💡", "color": "#2EA043", "label": "Opportunity"},
-        "risk":           {"icon": "⚠️", "color": "#F85149", "label": "Risk"},
+        "opportunity": {"icon": "💡", "color": "#2EA043", "label": "Opportunity"},
+        "risk": {"icon": "⚠️", "color": "#F85149", "label": "Risk"},
         "recommendation": {"icon": "🎯", "color": "#58A6FF", "label": "Action"},
-        "finding":        {"icon": "📌", "color": "#D29922", "label": "Finding"},
+        "finding": {"icon": "📌", "color": "#D29922", "label": "Finding"},
     }
     cfg = type_cfg.get(card_type, type_cfg["opportunity"])
     st.markdown(

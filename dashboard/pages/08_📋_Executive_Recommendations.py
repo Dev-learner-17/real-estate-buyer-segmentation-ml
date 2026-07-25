@@ -2,6 +2,7 @@
 Page 8 — Executive Recommendations
 AI-driven insights engine, strategic actions, storytelling, download reports.
 """
+
 import sys
 import json
 import io
@@ -12,38 +13,46 @@ import pandas as pd
 import streamlit as st
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from src.config.settings import SEGMENT_COLORS, P_INSIGHTS
 from src.config.filters import render_global_sidebar, apply_global_filters
 from src.utils.data_loader import (
-    load_executive_insights, load_executive_story, load_segment_summary,
-    load_kpis, load_cluster_metrics, df_to_csv_bytes,
+    load_executive_insights,
+    load_executive_story,
+    load_segment_summary,
+    load_kpis,
+    load_cluster_metrics,
+    df_to_csv_bytes,
 )
 from components.kpi_cards import insight_card
+
 
 def _css():
     p = Path(__file__).resolve().parent.parent / "assets" / "style.css"
     if p.exists():
         st.markdown(f"<style>{p.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
+
+
 _css()
 
-st.markdown("""
+st.markdown(
+    """
 <div class="page-header">
   <h1>📋 Executive Recommendations</h1>
   <p class="subtitle">AI-driven insights engine &nbsp;·&nbsp; Strategic opportunities &nbsp;·&nbsp; Risk register &nbsp;·&nbsp; Action roadmap</p>
 </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 # ── Load ─────────────────────────────────────────────────────────────────────
 insights = load_executive_insights()
-story    = load_executive_story()
-seg      = load_segment_summary()
-kpis     = load_kpis()
-clust_m  = load_cluster_metrics()
+story = load_executive_story()
+seg = load_segment_summary()
+kpis = load_kpis()
+clust_m = load_cluster_metrics()
 
 # ── Executive AI Score Card ────────────────────────────────────────────────────────
 st.markdown("### 🧭 Executive Analytics Scorecard")
@@ -59,27 +68,23 @@ st.markdown(
 
 # Live data summary
 c1, c2, c3, c4, c5 = st.columns(5)
-c1.metric("Top Revenue Segment",   insights.get("top_revenue_segment", "N/A"))
-c2.metric("Highest Invest Segment",insights.get("highest_investment_segment", "N/A"))
-c3.metric("Fastest Growing",        insights.get("fastest_growing_segment", "N/A"))
-c4.metric("Avg Investment Score",   f"{insights.get('avg_investment_score', 0):.1f} / 100")
-c5.metric("Loan Exposure",          f"{insights.get('portfolio_loan_exposure_pct', 0):.1f}%")
+c1.metric("Top Revenue Segment", insights.get("top_revenue_segment", "N/A"))
+c2.metric("Highest Invest Segment", insights.get("highest_investment_segment", "N/A"))
+c3.metric("Fastest Growing", insights.get("fastest_growing_segment", "N/A"))
+c4.metric("Avg Investment Score", f"{insights.get('avg_investment_score', 0):.1f} / 100")
+c5.metric("Loan Exposure", f"{insights.get('portfolio_loan_exposure_pct', 0):.1f}%")
 
 st.divider()
 
 # ── Tabs ────────────────────────────────────────────────────────────────────
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "💡 Opportunities", "⚠️ Risk Register",
-    "🎯 Actions", "📋 Story Report", "⬇️ Downloads"
-])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(
+    ["💡 Opportunities", "⚠️ Risk Register", "🎯 Actions", "📋 Story Report", "⬇️ Downloads"]
+)
 
 # Tab 1 — Opportunities
 with tab1:
     st.markdown("### 💡 Top Opportunities")
-    opportunities = (
-        story.get("opportunities", []) +
-        insights.get("top_opportunities", [])
-    )
+    opportunities = story.get("opportunities", []) + insights.get("top_opportunities", [])
     unique_opps = list(dict.fromkeys(opportunities))
     for i, opp in enumerate(unique_opps, 1):
         insight_card("", opp, "opportunity", i)
@@ -119,32 +124,66 @@ with tab2:
         insight_card("", risk, "risk", i)
 
     st.markdown("### 📊 Risk Heatmap")
-    risk_matrix = pd.DataFrame([
-        {"Risk": "Interest rate rise",        "Probability": "Medium", "Impact": "High",   "Severity": 7},
-        {"Risk": "Geographic concentration", "Probability": "Medium", "Impact": "Medium", "Severity": 5},
-        {"Risk": "Segment boundary instability","Probability":"Low",  "Impact": "Medium", "Severity": 3},
-        {"Risk": "Data quality degradation",  "Probability": "Low",   "Impact": "High",   "Severity": 4},
-    ])
+    risk_matrix = pd.DataFrame(
+        [
+            {
+                "Risk": "Interest rate rise",
+                "Probability": "Medium",
+                "Impact": "High",
+                "Severity": 7,
+            },
+            {
+                "Risk": "Geographic concentration",
+                "Probability": "Medium",
+                "Impact": "Medium",
+                "Severity": 5,
+            },
+            {
+                "Risk": "Segment boundary instability",
+                "Probability": "Low",
+                "Impact": "Medium",
+                "Severity": 3,
+            },
+            {
+                "Risk": "Data quality degradation",
+                "Probability": "Low",
+                "Impact": "High",
+                "Severity": 4,
+            },
+        ]
+    )
     import plotly.graph_objects as go
-    fig_heat = go.Figure(go.Bar(
-        y=risk_matrix["Risk"],
-        x=risk_matrix["Severity"],
-        orientation="h",
-        marker=dict(
-            color=risk_matrix["Severity"],
-            colorscale=[[0, "#2D6A4F"], [0.5, "#D29922"], [1, "#F85149"]],
-            cmin=0, cmax=10, showscale=True,
-            colorbar=dict(title="Severity"),
-            line=dict(width=0),
-        ),
-        text=[f"{r['Probability']} probability / {r['Impact']} impact" for _, r in risk_matrix.iterrows()],
-        textposition="outside",
-    ))
+
+    fig_heat = go.Figure(
+        go.Bar(
+            y=risk_matrix["Risk"],
+            x=risk_matrix["Severity"],
+            orientation="h",
+            marker=dict(
+                color=risk_matrix["Severity"],
+                colorscale=[[0, "#2D6A4F"], [0.5, "#D29922"], [1, "#F85149"]],
+                cmin=0,
+                cmax=10,
+                showscale=True,
+                colorbar=dict(title="Severity"),
+                line=dict(width=0),
+            ),
+            text=[
+                f"{r['Probability']} probability / {r['Impact']} impact"
+                for _, r in risk_matrix.iterrows()
+            ],
+            textposition="outside",
+        )
+    )
     fig_heat.update_layout(
-        template="plotly_dark", paper_bgcolor="#161B22", plot_bgcolor="#161B22",
+        template="plotly_dark",
+        paper_bgcolor="#161B22",
+        plot_bgcolor="#161B22",
         title="Risk Severity Matrix",
-        xaxis_title="Severity Score (0-10)", yaxis_title="",
-        font=dict(color="#E6EDF3"), margin=dict(l=20, r=120, t=40, b=20),
+        xaxis_title="Severity Score (0-10)",
+        yaxis_title="",
+        font=dict(color="#E6EDF3"),
+        margin=dict(l=20, r=120, t=40, b=20),
         xaxis=dict(range=[0, 12]),
     )
     st.plotly_chart(fig_heat, use_container_width=True)
@@ -159,9 +198,9 @@ with tab3:
             "timeline": "0–3 Months",
             "phase": "Immediate",
             "actions": [
-                recommendations
-                for recommendations in insights.get("recommended_actions", [])[:2]
-            ] + story.get("strategic_recommendations", [])[:1],
+                recommendations for recommendations in insights.get("recommended_actions", [])[:2]
+            ]
+            + story.get("strategic_recommendations", [])[:1],
             "color": "#E63946",
         },
         {
@@ -198,6 +237,7 @@ with tab3:
     st.markdown("### 📌 Tactical Recommendations by Segment")
     try:
         from src.utils.data_loader import load_html
+
         recs_path = P_INSIGHTS.parent / "insights" / "segment_recommendations.csv"
         if recs_path.exists():
             recs_df = pd.read_csv(recs_path)
@@ -261,12 +301,14 @@ with tab5:
         st.download_button(
             "⬇️ Executive KPIs (JSON)",
             data=json.dumps(kpis, indent=2).encode("utf-8"),
-            file_name="executive_kpis.json", mime="application/json",
+            file_name="executive_kpis.json",
+            mime="application/json",
         )
         st.download_button(
             "⬇️ Segment Summary (CSV)",
             data=df_to_csv_bytes(seg),
-            file_name="segment_summary.csv", mime="text/csv",
+            file_name="segment_summary.csv",
+            mime="text/csv",
         )
 
     with col_d2:
@@ -274,28 +316,33 @@ with tab5:
         st.download_button(
             "⬇️ Executive Insights (JSON)",
             data=json.dumps(insights, indent=2, ensure_ascii=False).encode("utf-8"),
-            file_name="executive_insights.json", mime="application/json",
+            file_name="executive_insights.json",
+            mime="application/json",
         )
         st.download_button(
             "⬇️ Executive Story (JSON)",
             data=json.dumps(story, indent=2, ensure_ascii=False).encode("utf-8"),
-            file_name="executive_story.json", mime="application/json",
+            file_name="executive_story.json",
+            mime="application/json",
         )
 
     with col_d3:
         st.markdown("**📊 Model Assets**")
         from src.utils.data_loader import load_feature_importance, load_model_a_metrics
+
         fi = load_feature_importance()
         ma = load_model_a_metrics()
         st.download_button(
             "⬇️ Feature Importance (CSV)",
             data=df_to_csv_bytes(fi),
-            file_name="feature_importance.csv", mime="text/csv",
+            file_name="feature_importance.csv",
+            mime="text/csv",
         )
         st.download_button(
             "⬇️ Model A Metrics (JSON)",
             data=json.dumps(ma, indent=2).encode("utf-8"),
-            file_name="model_a_metrics.json", mime="application/json",
+            file_name="model_a_metrics.json",
+            mime="application/json",
         )
 
     st.divider()

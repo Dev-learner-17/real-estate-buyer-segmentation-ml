@@ -8,6 +8,7 @@ Statistical metrics for model monitoring:
   - Threshold optimisation (F1, Youden's J)
   - ROC / PR curve data
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -19,6 +20,7 @@ def compute_psi(
     expected: np.ndarray,
     actual: np.ndarray,
     n_bins: int = 10,
+    buckets: int | None = None,
     eps: float = 1e-6,
 ) -> float:
     """
@@ -28,13 +30,15 @@ def compute_psi(
     PSI 0.10–0.20 → Slight change (Yellow)
     PSI > 0.20  → Significant shift (Red)
     """
+    if buckets is not None:
+        n_bins = buckets
     breakpoints = np.linspace(
         min(expected.min(), actual.min()),
         max(expected.max(), actual.max()) + eps,
         n_bins + 1,
     )
     exp_counts = np.histogram(expected, bins=breakpoints)[0]
-    act_counts = np.histogram(actual,   bins=breakpoints)[0]
+    act_counts = np.histogram(actual, bins=breakpoints)[0]
 
     exp_pct = exp_counts / (exp_counts.sum() + eps)
     act_pct = act_counts / (act_counts.sum() + eps)
@@ -50,11 +54,11 @@ def compute_psi(
 def psi_status(psi: float) -> tuple[str, str]:
     """Return (status_label, color) for a PSI value."""
     if psi < 0.10:
-        return ("Stable",        "#2EA043")
+        return ("Stable", "#2EA043")
     elif psi < 0.20:
-        return ("Slight Drift",  "#D29922")
+        return ("Slight Drift", "#D29922")
     else:
-        return ("Significant",   "#F85149")
+        return ("Significant", "#F85149")
 
 
 def compute_feature_psi(
@@ -73,15 +77,17 @@ def compute_feature_psi(
             continue
         psi_val = compute_psi(ref_vals, cur_vals)
         status, color = psi_status(psi_val)
-        rows.append({
-            "feature":    feat,
-            "psi":        psi_val,
-            "status":     status,
-            "color":      color,
-            "ref_mean":   ref_vals.mean(),
-            "cur_mean":   cur_vals.mean(),
-            "mean_shift": cur_vals.mean() - ref_vals.mean(),
-        })
+        rows.append(
+            {
+                "feature": feat,
+                "psi": psi_val,
+                "status": status,
+                "color": color,
+                "ref_mean": ref_vals.mean(),
+                "cur_mean": cur_vals.mean(),
+                "mean_shift": cur_vals.mean() - ref_vals.mean(),
+            }
+        )
     return pd.DataFrame(rows).sort_values("psi", ascending=False).reset_index(drop=True)
 
 
@@ -95,7 +101,7 @@ def compute_roc_curve(
     Returns (fpr, tpr, thresholds).
     Pure numpy — no sklearn dependency.
     """
-    thresholds = np.linspace(0, 1, n_thresholds)
+    thresholds = np.linspace(1, 0, n_thresholds)
     tprs, fprs = [], []
     pos = (y_true == 1).sum()
     neg = (y_true == 0).sum()
@@ -113,7 +119,9 @@ def compute_roc_curve(
 def compute_auc_trapezoid(fpr: np.ndarray, tpr: np.ndarray) -> float:
     """Trapezoidal AUC from (fpr, tpr) arrays."""
     order = np.argsort(fpr)
-    return float(np.trapz(tpr[order], fpr[order]))
+    trapezoid = getattr(np, "trapezoid", getattr(np, "trapz", None))
+    assert trapezoid is not None, "NumPy trapezoid integration function not found."
+    return float(trapezoid(tpr[order], fpr[order]))
 
 
 # ── PR Curve ──────────────────────────────────────────────────────────────────
@@ -134,7 +142,7 @@ def compute_pr_curve(
         fp = ((pred == 1) & (y_true == 0)).sum()
         fn = ((pred == 0) & (y_true == 1)).sum()
         prec = tp / (tp + fp) if (tp + fp) > 0 else 1.0
-        rec  = tp / pos
+        rec = tp / pos
         precisions.append(prec)
         recalls.append(rec)
     return np.array(precisions), np.array(recalls), thresholds
@@ -178,17 +186,19 @@ def compute_lift_gains(
     for d in range(1, 11):
         sub = df[df["decile"] <= d]
         n_total = len(sub)
-        n_pos   = sub["y"].sum()
-        gains   = n_pos / total_pos * 100 if total_pos > 0 else 0
-        lift    = (n_pos / n_total) / (total_pos / len(df)) if (n_total > 0 and total_pos > 0) else 1.0
-        rows.append({
-            "decile":        d,
-            "n":             n_total,
-            "n_pos":         int(n_pos),
-            "gains_pct":     round(gains, 2),
-            "lift":          round(lift, 4),
-            "pct_population": d * 10,
-        })
+        n_pos = sub["y"].sum()
+        gains = n_pos / total_pos * 100 if total_pos > 0 else 0
+        lift = (n_pos / n_total) / (total_pos / len(df)) if (n_total > 0 and total_pos > 0) else 1.0
+        rows.append(
+            {
+                "decile": d,
+                "n": n_total,
+                "n_pos": int(n_pos),
+                "gains_pct": round(gains, 2),
+                "lift": round(lift, 4),
+                "pct_population": d * 10,
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -216,7 +226,7 @@ def optimise_threshold(
 
         if metric == "f1":
             prec = tp / (tp + fp + 1e-9)
-            rec  = tp / (pos + 1e-9)
+            rec = tp / (pos + 1e-9)
             score = 2 * prec * rec / (prec + rec + 1e-9)
         elif metric == "youden":
             tpr = tp / (pos + 1e-9)

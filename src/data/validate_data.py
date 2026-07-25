@@ -5,6 +5,7 @@ Pre-training data validation script.
 Uses Pydantic and vectorized checks to strictly enforce data schemas and business logic.
 Fails immediately if data constraints are violated.
 """
+
 import pandas as pd
 from pydantic import BaseModel, Field
 import sys
@@ -13,12 +14,14 @@ from pathlib import Path
 # Add project root to sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+
 class PropertyRecord(BaseModel):
     sale_price_usd: float = Field(..., gt=0)
     floor_area_sqft: float = Field(..., gt=100)
     tower_number: int = Field(..., ge=1)
     unit_number: int = Field(..., ge=1)
     unit_category: str = Field(...)
+
 
 class ClientRecord(BaseModel):
     age: int = Field(..., ge=18, le=100)
@@ -27,14 +30,21 @@ class ClientRecord(BaseModel):
     client_type: str = Field(...)
     country: str = Field(...)
 
+
 def validate_properties(df: pd.DataFrame) -> None:
     """Validate properties dataset against business rules."""
     errors = []
-    
+
     # Check nulls
-    null_cols = df[["sale_price", "floor_area_sqft", "tower_number", "unit_number", "unit_category"]].isnull().sum()
+    null_cols = (
+        df[["sale_price", "floor_area_sqft", "tower_number", "unit_number", "unit_category"]]
+        .isnull()
+        .sum()
+    )
     if null_cols.any():
-        errors.append(f"Null values detected in properties.csv: {null_cols[null_cols > 0].to_dict()}")
+        errors.append(
+            f"Null values detected in properties.csv: {null_cols[null_cols > 0].to_dict()}"
+        )
 
     # Clean strings if necessary
     if df["sale_price"].dtype == object:
@@ -56,16 +66,19 @@ def validate_properties(df: pd.DataFrame) -> None:
         raise ValueError("\n".join(errors))
     print("properties.csv passed strict validation.")
 
+
 def validate_clients(df: pd.DataFrame, reference_year: int = 2026):
     """Validate clients dataset against business rules."""
     errors = []
-    
+
     # Compute age if not present but date_of_birth is
     if "age" not in df.columns and "date_of_birth" in df.columns:
         df["age"] = reference_year - pd.to_datetime(df["date_of_birth"], format="mixed").dt.year
 
     # Check nulls
-    null_cols = df[["age", "satisfaction_score", "loan_applied", "client_type", "country"]].isnull().sum()
+    null_cols = (
+        df[["age", "satisfaction_score", "loan_applied", "client_type", "country"]].isnull().sum()
+    )
     if null_cols.any():
         errors.append(f"Null values detected in clients.csv: {null_cols[null_cols > 0].to_dict()}")
 
@@ -84,19 +97,26 @@ def validate_clients(df: pd.DataFrame, reference_year: int = 2026):
         raise ValueError("\\n".join(errors))
     print("clients.csv passed strict validation.")
 
+
 def run_validation(clients_path: str, properties_path: str):
     print("Running strict data validation...")
     clients = pd.read_csv(clients_path)
     properties = pd.read_csv(properties_path)
-    
-    reference_year = pd.to_datetime(properties["transaction_date"], format="mixed", errors="coerce").dt.year.max()
+
+    reference_year = pd.to_datetime(
+        properties["transaction_date"], format="mixed", errors="coerce"
+    ).dt.year.max()
     validate_clients(clients, reference_year=reference_year)
     validate_properties(properties)
     print("All data validation rules passed.")
 
+
 if __name__ == "__main__":
     import sys
     from pathlib import Path
+
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "streamlit_dashboard"))
     ROOT = Path(__file__).resolve().parent.parent
-    run_validation(str(ROOT / "data" / "clients.csv"), str(ROOT / "data" / "properties.csv"))
+    run_validation(
+        str(ROOT / "data" / "raw" / "clients.csv"), str(ROOT / "data" / "raw" / "properties.csv")
+    )

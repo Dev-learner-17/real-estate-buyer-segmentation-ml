@@ -1,0 +1,22 @@
+{
+  "pipeline_version": "v3.0",
+  "models": {
+    "model_a": {
+      "algorithm": "Ridge Regression",
+      "r2": 0.9399,
+      "mae_usd": 27042
+    },
+    "model_b": {
+      "algorithm": "Logistic Regression",
+      "auc": 0.5609,
+      "status": "Experimental"
+    },
+    "model_c": {
+      "algorithm": "LightGBM",
+      "f1_weighted": 0.6409,
+      "accuracy": 0.6767
+    }
+  },
+  "random_seed": 42,
+  "generated_at": "2026-07-25T11:26:21.501033"
+}

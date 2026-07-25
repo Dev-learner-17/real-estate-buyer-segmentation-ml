@@ -1,0 +1,27 @@
+{
+  "model": "Premium Listing Detector [Logistic]",
+  "winner": "Logistic",
+  "target": "is_premium (price_per_sqft >= global_75th_percentile_psf)",
+  "features": [
+    "floor_area_sqft",
+    "log_area",
+    "unit_is_office",
+    "tower_number",
+    "unit_number",
+    "txn_month_sin",
+    "txn_month_cos",
+    "txn_year"
+  ],
+  "n_train": 7305,
+  "cv_folds": 5,
+  "cv_auc_mean": 0.5609,
+  "cv_f1_mean": 0.0118,
+  "class_balance_premium": 0.2501,
+  "model_comparison": {
+    "Logistic": 0.5609085407488396,
+    "RandomForest": 0.5367125969552407,
+    "XGBoost": 0.5528553296765042,
+    "LightGBM": 0.5478896081247978
+  },
+  "generated_at": "2026-07-25T11:44:35.404245"
+}

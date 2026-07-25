@@ -1,0 +1,9 @@
+feature,mean_abs_shap,rank,pct
+floor_area_sqft,0.0,1,
+log_area,0.0,2,
+unit_is_office,0.0,3,
+tower_number,0.0,4,
+unit_number,0.0,5,
+txn_month_sin,0.0,6,
+txn_month_cos,0.0,7,
+txn_year,0.0,8,

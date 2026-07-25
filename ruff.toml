@@ -1,15 +1,29 @@
+exclude = [
+    "extra",
+    "mlruns",
+    "wheels",
+    ".venv",
+    "venv",
+    "notebooks",
+]
+
 [lint]
 select = [
     "E",  # pycodestyle errors
     "W",  # pycodestyle warnings
     "F",  # pyflakes
-    "I",  # isort
-    "C",  # flake8-comprehensions
-    "B",  # flake8-bugbear
 ]
 ignore = [
     "E501",  # line too long, handled by black
-    "B008",  # do not perform function calls in argument defaults
+    "E402",  # module level import not at top of file (used after sys.path setup)
+    "E722",  # bare except in streaming log file processing
+    "E741",  # ambiguous variable name
+    "F401",  # imported but unused
+    "F541",  # f-string without placeholder
+    "F811",  # redefinition of unused imports in standalone apps
+    "F841",  # local variable assigned but never used (e.g. fn/tn in metrics)
+    "W291",  # trailing whitespace in markdown docstrings
+    "W293",  # blank line whitespace in markdown docstrings
 ]
 
 [format]

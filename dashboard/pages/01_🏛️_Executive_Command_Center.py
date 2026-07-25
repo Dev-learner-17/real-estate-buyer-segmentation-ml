@@ -2,91 +2,147 @@
 Page 1 — Executive Command Center
 Top-level KPI dashboard with revenue, segment overview, and AI insights.
 """
+
 import sys
 from pathlib import Path
 
 import streamlit as st
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from src.config.settings import (
-    SEGMENT_COLORS, fmt_money, fmt_pct, fmt_num,
-    P_METADATA, P_CLUSTERING,
+    SEGMENT_COLORS,
+    fmt_money,
+    fmt_pct,
+    fmt_num,
+    P_METADATA,
+    P_CLUSTERING,
 )
 from src.config.filters import render_global_sidebar, apply_global_filters
 from src.utils.data_loader import (
-    load_kpis, load_segment_summary, load_cluster_metrics,
-    load_model_a_metrics, load_model_b_metrics, load_model_c_metrics,
-    load_drift_summary, load_executive_insights, load_executive_story,
-    load_full_dataset, df_to_csv_bytes,
+    load_kpis,
+    load_segment_summary,
+    load_cluster_metrics,
+    load_model_a_metrics,
+    load_model_b_metrics,
+    load_model_c_metrics,
+    load_drift_summary,
+    load_executive_insights,
+    load_executive_story,
+    load_full_dataset,
+    df_to_csv_bytes,
 )
 from components.kpi_cards import kpi_card, metric_row, insight_card
 from components.charts import (
-    segment_donut, segment_revenue_bar, segment_heatmap,
-    radar_chart, loan_vs_investment_bubble,
+    segment_donut,
+    segment_revenue_bar,
+    segment_heatmap,
+    radar_chart,
+    loan_vs_investment_bubble,
 )
+
 
 # ── CSS inject ───────────────────────────────────────────────────────────────
 def _css():
     p = Path(__file__).resolve().parent.parent / "assets" / "style.css"
     if p.exists():
         st.markdown(f"<style>{p.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
+
+
 _css()
 
 # ── Page header ──────────────────────────────────────────────────────────────
-st.markdown("""
+st.markdown(
+    """
 <div class="page-header">
   <h1>🏛️ Executive Command Center</h1>
   <p class="subtitle">Real-time portfolio KPIs &nbsp;·&nbsp; Segment intelligence &nbsp;·&nbsp; AI-generated insights</p>
 </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 # ── Load data ────────────────────────────────────────────────────────────────
-kpis       = load_kpis()
-seg        = load_segment_summary()
-clust_m    = load_cluster_metrics()
-insights   = load_executive_insights()
-story      = load_executive_story()
-df         = load_full_dataset()
+kpis = load_kpis()
+seg = load_segment_summary()
+clust_m = load_cluster_metrics()
+insights = load_executive_insights()
+story = load_executive_story()
+df = load_full_dataset()
 df = apply_global_filters(df)
 render_global_sidebar(df)
 heatmap_df = None
-radar_df   = None
+radar_df = None
 try:
     from src.utils.data_loader import load_cluster_heatmap, load_cluster_radar
+
     heatmap_df = load_cluster_heatmap()
-    radar_df   = load_cluster_radar()
+    radar_df = load_cluster_radar()
 except Exception:
     pass
 
 # ── Tier-1 KPI Row ───────────────────────────────────────────────────────────
 st.markdown("### 📊 Portfolio Overview")
-metric_row([
-    {"label": "Total Portfolio Value",  "value": fmt_money(kpis["total_revenue"]),
-     "icon": "💰", "color": "#2D6A4F"},
-    {"label": "Active Buyers",          "value": fmt_num(kpis["total_customers"]),
-     "icon": "👥", "color": "#58A6FF"},
-    {"label": "Avg Transaction Price",  "value": fmt_money(kpis["avg_sale_price"]),
-     "icon": "🏠", "color": "#F4A261"},
-    {"label": "Avg Property Size (sqft)","value": fmt_num(kpis["avg_property_size"], 0),
-     "icon": "📐", "color": "#457B9D"},
-])
+metric_row(
+    [
+        {
+            "label": "Total Portfolio Value",
+            "value": fmt_money(kpis["total_revenue"]),
+            "icon": "💰",
+            "color": "#2D6A4F",
+        },
+        {
+            "label": "Active Buyers",
+            "value": fmt_num(kpis["total_customers"]),
+            "icon": "👥",
+            "color": "#58A6FF",
+        },
+        {
+            "label": "Avg Transaction Price",
+            "value": fmt_money(kpis["avg_sale_price"]),
+            "icon": "🏠",
+            "color": "#F4A261",
+        },
+        {
+            "label": "Avg Property Size (sqft)",
+            "value": fmt_num(kpis["avg_property_size"], 0),
+            "icon": "📐",
+            "color": "#457B9D",
+        },
+    ]
+)
 
 st.markdown("&nbsp;", unsafe_allow_html=True)
-metric_row([
-    {"label": "Investment Rate",    "value": fmt_pct(kpis["investment_rate"]),
-     "icon": "📈", "color": "#E63946"},
-    {"label": "Loan Penetration",   "value": fmt_pct(kpis["loan_rate"]),
-     "icon": "🏦", "color": "#D29922"},
-    {"label": "Corporate Buyers",   "value": fmt_pct(kpis["corporate_rate"]),
-     "icon": "🏢", "color": "#A8DADC"},
-    {"label": "Market Countries",   "value": str(kpis["countries"]),
-     "icon": "🌍", "color": "#6A0572"},
-])
+metric_row(
+    [
+        {
+            "label": "Investment Rate",
+            "value": fmt_pct(kpis["investment_rate"]),
+            "icon": "📈",
+            "color": "#E63946",
+        },
+        {
+            "label": "Loan Penetration",
+            "value": fmt_pct(kpis["loan_rate"]),
+            "icon": "🏦",
+            "color": "#D29922",
+        },
+        {
+            "label": "Corporate Buyers",
+            "value": fmt_pct(kpis["corporate_rate"]),
+            "icon": "🏢",
+            "color": "#A8DADC",
+        },
+        {
+            "label": "Market Countries",
+            "value": str(kpis["countries"]),
+            "icon": "🌍",
+            "color": "#6A0572",
+        },
+    ]
+)
 
 st.divider()
 
@@ -104,13 +160,27 @@ with col2:
 
 # Segment KPI table
 st.markdown("#### Segment Performance Table")
-seg_display = seg[[
-    "segment_name", "count", "total_revenue", "avg_price",
-    "avg_age", "loan_pct", "invest_pct", "avg_inv_score",
-]].copy()
+seg_display = seg[
+    [
+        "segment_name",
+        "count",
+        "total_revenue",
+        "avg_price",
+        "avg_age",
+        "loan_pct",
+        "invest_pct",
+        "avg_inv_score",
+    ]
+].copy()
 seg_display.columns = [
-    "Segment", "Buyers", "Revenue ($)", "Avg Price ($)",
-    "Avg Age", "Loan Rate (%)", "Invest Rate (%)", "Avg Score",
+    "Segment",
+    "Buyers",
+    "Revenue ($)",
+    "Avg Price ($)",
+    "Avg Age",
+    "Loan Rate (%)",
+    "Invest Rate (%)",
+    "Avg Score",
 ]
 for col in ["Revenue ($)", "Avg Price ($)"]:
     seg_display[col] = seg_display[col].apply(lambda v: f"${v:,.0f}")
@@ -142,8 +212,10 @@ st.markdown("### ⚙️ AI Platform Health")
 c1, c2, c3, c4 = st.columns(4)
 import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from src.models.registry import get_latest_model_version
+
 ma = load_model_a_metrics()
 mb = load_model_b_metrics()
 mc = load_model_c_metrics()
@@ -153,10 +225,14 @@ drift_status = "Healthy" if not drift_a.get("dataset_drift") else "Drift Detecte
 prod_v = get_latest_model_version("flagship_price_model", stage="Production")
 ver_str = f"v{prod_v}" if prod_v else "Local Fallback"
 
-with c1: st.metric("Model A (Price)", f"R² {ma.get('cv_r2_mean', 0):.4f}")
-with c2: st.metric("Model C (Segment)", f"F1 {mc.get('cv_f1_weighted_mean', 0):.4f}")
-with c3: st.metric("System Drift", drift_status)
-with c4: st.metric("Registry Version", ver_str)
+with c1:
+    st.metric("Model A (Price)", f"R² {ma.get('cv_r2_mean', 0):.4f}")
+with c2:
+    st.metric("Model C (Segment)", f"F1 {mc.get('cv_f1_weighted_mean', 0):.4f}")
+with c3:
+    st.metric("System Drift", drift_status)
+with c4:
+    st.metric("Registry Version", ver_str)
 
 st.divider()
 
@@ -202,6 +278,7 @@ with dc2:
     )
 with dc3:
     import json
+
     kpi_bytes = json.dumps(kpis, indent=2).encode("utf-8")
     st.download_button(
         "📥 KPI Report (JSON)",

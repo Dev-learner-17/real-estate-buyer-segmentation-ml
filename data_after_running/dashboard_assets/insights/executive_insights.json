@@ -1,0 +1,20 @@
+{
+  "top_revenue_segment": "Global Investors",
+  "highest_investment_segment": "Luxury Investors",
+  "fastest_growing_segment": "Luxury Investors",
+  "avg_investment_score": 48.0,
+  "portfolio_loan_exposure_pct": 36.8,
+  "top_opportunities": [
+    "Luxury Investors have the highest average investment score (56.6/100). Prioritise premium product launches targeting this segment.",
+    "First-Time Buyers represent 100% loan utilisation, indicating untapped mortgage partnership potential.",
+    "Corporate Buyers have the highest RFM score \u2014 increase bulk acquisition incentives.",
+    "Total portfolio value of $694.2M concentrated across 4 segments. Balanced revenue diversification is recommended."
+  ],
+  "top_risks": [
+    "First-Time Buyers exhibit 100% loan dependency \u2014 interest rate sensitivity is elevated for this cohort.",
+    "Model B (Premium Listing Detector) AUC = 0.5609 \u2014 near-random performance indicates a data ceiling. Do not use for automated pricing decisions.",
+    "K-Means Silhouette Score = 0.1489 indicates cluster overlap. Segment boundaries are probabilistic, not absolute.",
+    "Dataset reflects educational environment characteristics. External validity to live markets is limited."
+  ],
+  "generated_at": "2026-07-25T11:26:21.475458"
+}

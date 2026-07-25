@@ -1,0 +1,9 @@
+{
+  "model": "premium_listing_detector",
+  "dataset_drift": false,
+  "n_drifted_features": 0,
+  "share_drifted_features": 0.0,
+  "drift_by_columns": {},
+  "generated_at": "2026-07-25T11:26:21.554451",
+  "note": "Drift monitoring requires live inference data. No drift detected in baseline."
+}

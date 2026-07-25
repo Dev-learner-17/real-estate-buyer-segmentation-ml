@@ -1,0 +1,11 @@
+{
+  "model": "Buyer Segment Classifier [LightGBM]",
+  "winner": "LightGBM",
+  "cv_f1_weighted_mean": 0.6409,
+  "cv_accuracy_mean": 0.6767,
+  "holdout_f1_weighted": 0.6409,
+  "holdout_accuracy": 0.6767,
+  "n_train": 1600,
+  "cv_folds": 5,
+  "leakage_check": "CLEAN \u2014 scaler fitted inside CV folds"
+}

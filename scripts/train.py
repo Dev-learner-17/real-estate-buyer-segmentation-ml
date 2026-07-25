@@ -55,7 +55,11 @@ import optuna
 import pandas as pd
 import shap
 from sklearn.calibration import CalibratedClassifierCV, calibration_curve
-from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier, RandomForestRegressor
+from sklearn.ensemble import (
+    GradientBoostingClassifier,
+    RandomForestClassifier,
+    RandomForestRegressor,
+)
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LinearRegression, LogisticRegression, Ridge
 from sklearn.metrics import (
@@ -90,7 +94,7 @@ log = logging.getLogger("parcl_ml_v2")
 
 # ─── Paths ────────────────────────────────────────────────────────────────────
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"
+DATA_DIR = ROOT / "data" / "raw"
 AFTER_DIR = ROOT / "data_after_running"
 OUT_DIR = AFTER_DIR / "dashboard_assets" / "ml"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -103,14 +107,20 @@ MLFLOW_EXPERIMENT = "Parcl_Real_ML_v2"
 mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
 mlflow.set_experiment(MLFLOW_EXPERIMENT)
 
+
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 def save_json(obj: dict, path: Path) -> None:
     def _serial(o):
-        if isinstance(o, (np.integer,)): return int(o)
-        if isinstance(o, (np.floating,)): return float(o)
-        if isinstance(o, (np.ndarray,)): return o.tolist()
-        if isinstance(o, pd.Timestamp): return str(o)
+        if isinstance(o, (np.integer,)):
+            return int(o)
+        if isinstance(o, (np.floating,)):
+            return float(o)
+        if isinstance(o, (np.ndarray,)):
+            return o.tolist()
+        if isinstance(o, pd.Timestamp):
+            return str(o)
         return str(o)
+
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, indent=2, default=_serial)
 
@@ -139,9 +149,11 @@ def shap_from_booster(model, X_sample: pd.DataFrame, feature_cols: list) -> pd.D
     except Exception as e:
         log.warning("  SHAP TreeExplainer failed (%s) — using permutation proxy", e)
         perm = permutation_importance(
-            model, X_sample,
+            model,
+            X_sample,
             y=np.zeros(len(X_sample)),  # dummy y (importance magnitude only)
-            n_repeats=5, random_state=42,
+            n_repeats=5,
+            random_state=42,
         )
         arr = np.tile(np.abs(perm.importances_mean), (len(X_sample), 1))
         return pd.DataFrame(arr, columns=feature_cols)
@@ -161,18 +173,18 @@ def shap_local(shap_df: pd.DataFrame, X_sample: pd.DataFrame, n: int = 20) -> pd
     rows = []
     for idx in range(min(n, len(X_sample))):
         for feat in X_sample.columns:
-            rows.append({
-                "sample_idx": idx,
-                "feature": feat,
-                "feature_value": float(X_sample.iloc[idx][feat]),
-                "shap_value": float(shap_df.iloc[idx][feat]),
-            })
+            rows.append(
+                {
+                    "sample_idx": idx,
+                    "feature": feat,
+                    "feature_value": float(X_sample.iloc[idx][feat]),
+                    "shap_value": float(shap_df.iloc[idx][feat]),
+                }
+            )
     return pd.DataFrame(rows)
 
 
-def shap_dependence(
-    shap_df: pd.DataFrame, X_sample: pd.DataFrame, top_n: int = 4
-) -> pd.DataFrame:
+def shap_dependence(shap_df: pd.DataFrame, X_sample: pd.DataFrame, top_n: int = 4) -> pd.DataFrame:
     """Return dependence data for top_n features."""
     top_feats = shap_df.abs().mean().sort_values(ascending=False).head(top_n).index.tolist()
     rows = []
@@ -203,9 +215,7 @@ def load_data():
     props["sale_price_usd"] = (
         props["sale_price"].str.replace(r"[\$,]", "", regex=True).astype(float)
     )
-    props["txn_date"] = pd.to_datetime(
-        props["transaction_date"], format="mixed", errors="coerce"
-    )
+    props["txn_date"] = pd.to_datetime(props["transaction_date"], format="mixed", errors="coerce")
     props["txn_month"] = props["txn_date"].dt.month
     props["txn_year"] = props["txn_date"].dt.year
     props["txn_month_sin"] = np.sin(2 * np.pi * props["txn_month"] / 12)
@@ -215,9 +225,7 @@ def load_data():
     props["log_area"] = np.log1p(props["floor_area_sqft"])
 
     # Parse clients
-    clients["dob"] = pd.to_datetime(
-        clients["date_of_birth"], format="mixed", errors="coerce"
-    )
+    clients["dob"] = pd.to_datetime(clients["date_of_birth"], format="mixed", errors="coerce")
     reference_year = props["txn_year"].max()
     clients["age"] = (reference_year - clients["dob"].dt.year).fillna(0).round(1)
     clients["age_group"] = pd.cut(
@@ -241,7 +249,7 @@ def load_data():
         .reset_index()
     )
     sold = sold.merge(tower_med, on=["tower_number", "unit_category"], how="left")
-    
+
     # Define Premium as top 25% of market (global threshold)
     global_75th_psf = sold["price_per_sqft"].quantile(0.75)
     sold["is_premium"] = (sold["price_per_sqft"] >= global_75th_psf).astype(int)
@@ -251,8 +259,18 @@ def load_data():
     clusters = None
     if seg_path.exists():
         seg_df = pd.read_csv(seg_path)
-        keep = [c for c in ["client_id", "cluster_km", "segment_name",
-                             "investment_score", "rfm_total", "rfm_segment"] if c in seg_df.columns]
+        keep = [
+            c
+            for c in [
+                "client_id",
+                "cluster_km",
+                "segment_name",
+                "investment_score",
+                "rfm_total",
+                "rfm_segment",
+            ]
+            if c in seg_df.columns
+        ]
         clusters = seg_df[keep]
         log.info("  Cluster assignments loaded — %d clients", len(clusters))
     else:
@@ -292,7 +310,7 @@ def run_flagship_model(sold: pd.DataFrame):
         "txn_month_cos",
         "txn_year",
         "price_per_sqft",  # NOTE: this is correlated with target but NOT the same
-                            # target is raw price, this is PSF — different quantities
+        # target is raw price, this is PSF — different quantities
     ]
     # ⚠ LEAKAGE CHECK: price_per_sqft = sale_price / area — derived from target
     # Remove it to ensure no leakage
@@ -310,8 +328,7 @@ def run_flagship_model(sold: pd.DataFrame):
     log.info("")
     log.info("  [Baseline] Linear Regression...")
     baseline = Ridge()
-    b_scores = cross_validate(baseline, X, y, cv=kf,
-                              scoring=["r2", "neg_mean_absolute_error"])
+    b_scores = cross_validate(baseline, X, y, cv=kf, scoring=["r2", "neg_mean_absolute_error"])
     b_r2 = b_scores["test_r2"].mean()
     b_mae = -b_scores["test_neg_mean_absolute_error"].mean()
     log.info("  Baseline R²=%.4f  MAE(log)=%.4f", b_r2, b_mae)
@@ -320,8 +337,7 @@ def run_flagship_model(sold: pd.DataFrame):
     log.info("")
     log.info("  [RF] Random Forest...")
     rf = RandomForestRegressor(n_estimators=200, max_depth=8, random_state=42, n_jobs=-1)
-    rf_scores = cross_validate(rf, X, y, cv=kf,
-                               scoring=["r2", "neg_mean_absolute_error"])
+    rf_scores = cross_validate(rf, X, y, cv=kf, scoring=["r2", "neg_mean_absolute_error"])
     rf_r2 = rf_scores["test_r2"].mean()
     rf_mae = -rf_scores["test_neg_mean_absolute_error"].mean()
     log.info("  RF R²=%.4f  MAE(log)=%.4f", rf_r2, rf_mae)
@@ -339,25 +355,37 @@ def run_flagship_model(sold: pd.DataFrame):
             "colsample_bytree": trial.suggest_float("cbt", 0.6, 1.0),
             "reg_alpha": trial.suggest_float("ra", 1e-4, 10.0, log=True),
             "reg_lambda": trial.suggest_float("rl", 1e-4, 10.0, log=True),
-            "random_state": 42, "verbosity": 0,
+            "random_state": 42,
+            "verbosity": 0,
         }
         m = xgb.XGBRegressor(**p)
-        return cross_val_score(m, X, y, cv=KFold(5, shuffle=True, random_state=42),
-                               scoring="r2").mean()
+        return cross_val_score(
+            m, X, y, cv=KFold(5, shuffle=True, random_state=42), scoring="r2"
+        ).mean()
 
-    xgb_study = optuna.create_study(direction="maximize",
-                                    sampler=optuna.samplers.TPESampler(seed=42))
+    xgb_study = optuna.create_study(
+        direction="maximize", sampler=optuna.samplers.TPESampler(seed=42)
+    )
     xgb_study.optimize(xgb_objective, n_trials=50, show_progress_bar=False)
     xgb_best = {**xgb_study.best_params, "random_state": 42, "verbosity": 0}
     # Rename trial param keys back to XGBoost names
-    param_map = {"lr": "learning_rate", "ss": "subsample",
-                 "cbt": "colsample_bytree", "ra": "reg_alpha", "rl": "reg_lambda"}
+    param_map = {
+        "lr": "learning_rate",
+        "ss": "subsample",
+        "cbt": "colsample_bytree",
+        "ra": "reg_alpha",
+        "rl": "reg_lambda",
+    }
     xgb_params = {param_map.get(k, k): v for k, v in xgb_best.items()}
 
     xgb_model = xgb.XGBRegressor(**xgb_params)
-    xgb_scores = cross_validate(xgb_model, X, y, cv=kf,
-                                 scoring=["r2", "neg_mean_absolute_error",
-                                          "neg_root_mean_squared_error"])
+    xgb_scores = cross_validate(
+        xgb_model,
+        X,
+        y,
+        cv=kf,
+        scoring=["r2", "neg_mean_absolute_error", "neg_root_mean_squared_error"],
+    )
     xgb_r2 = xgb_scores["test_r2"].mean()
     xgb_mae = -xgb_scores["test_neg_mean_absolute_error"].mean()
     log.info("  XGB R²=%.4f  MAE(log)=%.4f", xgb_r2, xgb_mae)
@@ -376,20 +404,22 @@ def run_flagship_model(sold: pd.DataFrame):
             "colsample_bytree": trial.suggest_float("colsample_bytree", 0.6, 1.0),
             "reg_alpha": trial.suggest_float("reg_alpha", 1e-4, 10.0, log=True),
             "reg_lambda": trial.suggest_float("reg_lambda", 1e-4, 10.0, log=True),
-            "random_state": 42, "verbosity": -1,
+            "random_state": 42,
+            "verbosity": -1,
         }
         m = lgb.LGBMRegressor(**p)
-        return cross_val_score(m, X, y, cv=KFold(5, shuffle=True, random_state=42),
-                               scoring="r2").mean()
+        return cross_val_score(
+            m, X, y, cv=KFold(5, shuffle=True, random_state=42), scoring="r2"
+        ).mean()
 
-    lgb_study = optuna.create_study(direction="maximize",
-                                    sampler=optuna.samplers.TPESampler(seed=42))
+    lgb_study = optuna.create_study(
+        direction="maximize", sampler=optuna.samplers.TPESampler(seed=42)
+    )
     lgb_study.optimize(lgb_objective, n_trials=50, show_progress_bar=False)
     lgb_params = {**lgb_study.best_params, "random_state": 42, "verbosity": -1}
 
     lgb_model = lgb.LGBMRegressor(**lgb_params)
-    lgb_scores = cross_validate(lgb_model, X, y, cv=kf,
-                                 scoring=["r2", "neg_mean_absolute_error"])
+    lgb_scores = cross_validate(lgb_model, X, y, cv=kf, scoring=["r2", "neg_mean_absolute_error"])
     lgb_r2 = lgb_scores["test_r2"].mean()
     lgb_mae = -lgb_scores["test_neg_mean_absolute_error"].mean()
     log.info("  LGB R²=%.4f  MAE(log)=%.4f", lgb_r2, lgb_mae)
@@ -402,11 +432,19 @@ def run_flagship_model(sold: pd.DataFrame):
         log.info("")
         log.info("  [CAT] CatBoost (default params, quick eval)...")
         cat_model = CatBoostRegressor(
-            iterations=300, depth=6, learning_rate=0.05,
-            random_seed=42, verbose=0,
+            iterations=300,
+            depth=6,
+            learning_rate=0.05,
+            random_seed=42,
+            verbose=0,
         )
-        cat_scores = cross_validate(cat_model, X, y, cv=KFold(5, shuffle=True, random_state=42),
-                                    scoring=["r2", "neg_mean_absolute_error"])
+        cat_scores = cross_validate(
+            cat_model,
+            X,
+            y,
+            cv=KFold(5, shuffle=True, random_state=42),
+            scoring=["r2", "neg_mean_absolute_error"],
+        )
         catboost_r2 = cat_scores["test_r2"].mean()
         catboost_mae = -cat_scores["test_neg_mean_absolute_error"].mean()
         log.info("  CAT R²=%.4f  MAE(log)=%.4f", catboost_r2, catboost_mae)
@@ -440,8 +478,11 @@ def run_flagship_model(sold: pd.DataFrame):
     }
     if catboost_r2 is not None:
         winner_models["CatBoost"] = CatBoostRegressor(
-            iterations=300, depth=6, learning_rate=0.05,
-            random_seed=42, verbose=0,
+            iterations=300,
+            depth=6,
+            learning_rate=0.05,
+            random_seed=42,
+            verbose=0,
         )
     final_model = winner_models[winner_name]
     final_model.fit(X, y)
@@ -450,18 +491,20 @@ def run_flagship_model(sold: pd.DataFrame):
     log.info("")
     log.info("  Running error analysis (out-of-fold predictions)...")
     from sklearn.model_selection import cross_val_predict
+
     oof_pred = cross_val_predict(final_model, X, y, cv=kf)
     oof_residuals = y - oof_pred
 
     # Save error analysis
-    error_df = sold[["listing_id", "tower_number", "unit_category",
-                      "floor_area_sqft", "sale_price_usd"]].copy().reset_index(drop=True)
+    error_df = (
+        sold[["listing_id", "tower_number", "unit_category", "floor_area_sqft", "sale_price_usd"]]
+        .copy()
+        .reset_index(drop=True)
+    )
     error_df["log_price_actual"] = y
     error_df["log_price_predicted"] = oof_pred
     error_df["residual"] = oof_residuals
-    error_df["abs_pct_error"] = np.abs(
-        (np.expm1(y) - np.expm1(oof_pred)) / np.expm1(y)
-    ) * 100
+    error_df["abs_pct_error"] = np.abs((np.expm1(y) - np.expm1(oof_pred)) / np.expm1(y)) * 100
     error_df.to_csv(OUT_DIR / "model_a_error_analysis.csv", index=False)
 
     # ── Step 8: SHAP ──────────────────────────────────────────────────────────
@@ -481,14 +524,16 @@ def run_flagship_model(sold: pd.DataFrame):
     # Feature interaction: top-2 pair
     top2 = shap_imp_df["feature"].head(2).tolist()
     if len(top2) == 2:
-        interact_df = pd.DataFrame({
-            "f1_value": X_shap[top2[0]].values,
-            "f2_value": X_shap[top2[1]].values,
-            "shap_f1": shap_df[top2[0]].values,
-            "shap_f2": shap_df[top2[1]].values,
-            "feature1": top2[0],
-            "feature2": top2[1],
-        })
+        interact_df = pd.DataFrame(
+            {
+                "f1_value": X_shap[top2[0]].values,
+                "f2_value": X_shap[top2[1]].values,
+                "shap_f1": shap_df[top2[0]].values,
+                "shap_f2": shap_df[top2[1]].values,
+                "feature1": top2[0],
+                "feature2": top2[1],
+            }
+        )
         interact_df.to_csv(OUT_DIR / "model_a_shap_interaction.csv", index=False)
 
     # ── Step 9: Save artifacts ─────────────────────────────────────────────────
@@ -496,10 +541,12 @@ def run_flagship_model(sold: pd.DataFrame):
     joblib.dump({"feature_cols": FEATURE_COLS}, OUT_DIR / "model_a_meta.pkl")
 
     # Model comparison table for dashboard
-    comparison_df = pd.DataFrame([
-        {"Model": k, "CV_R2": round(v, 4), "Winner": k == winner_name}
-        for k, v in candidates.items()
-    ]).sort_values("CV_R2", ascending=False)
+    comparison_df = pd.DataFrame(
+        [
+            {"Model": k, "CV_R2": round(v, 4), "Winner": k == winner_name}
+            for k, v in candidates.items()
+        ]
+    ).sort_values("CV_R2", ascending=False)
     comparison_df.to_csv(OUT_DIR / "model_a_comparison.csv", index=False)
 
     # Sample predictions for dashboard
@@ -509,12 +556,20 @@ def run_flagship_model(sold: pd.DataFrame):
     sold_sample["predicted_price_usd"] = np.expm1(sold_sample["predicted_log_price"])
     sold_sample["pct_error"] = (
         (sold_sample["predicted_price_usd"] - sold_sample["sale_price_usd"]).abs()
-        / sold_sample["sale_price_usd"] * 100
+        / sold_sample["sale_price_usd"]
+        * 100
     ).round(2)
-    sold_sample[[
-        "listing_id", "tower_number", "unit_category", "floor_area_sqft",
-        "sale_price_usd", "predicted_price_usd", "pct_error"
-    ]].to_csv(OUT_DIR / "model_a_predictions.csv", index=False)
+    sold_sample[
+        [
+            "listing_id",
+            "tower_number",
+            "unit_category",
+            "floor_area_sqft",
+            "sale_price_usd",
+            "predicted_price_usd",
+            "pct_error",
+        ]
+    ].to_csv(OUT_DIR / "model_a_predictions.csv", index=False)
 
     # Winner final CV metrics
     actual_price = np.expm1(y)
@@ -527,7 +582,11 @@ def run_flagship_model(sold: pd.DataFrame):
     elif winner_name == "LightGBM":
         winner_r2_std = lgb_scores["test_r2"].std()
     else:  # LinearBaseline or RandomForest — re-run CV to get std
-        winner_r2_std = b_scores["test_r2"].std() if winner_name == "LinearBaseline" else rf_scores["test_r2"].std()
+        winner_r2_std = (
+            b_scores["test_r2"].std()
+            if winner_name == "LinearBaseline"
+            else rf_scores["test_r2"].std()
+        )
 
     metrics = {
         "model": f"Property Price Forecasting [{winner_name}]",
@@ -550,11 +609,13 @@ def run_flagship_model(sold: pd.DataFrame):
     # MLflow
     with mlflow.start_run(run_name=f"model_a_{winner_name}"):
         mlflow.log_params({"winner": winner_name, "n_features": len(FEATURE_COLS)})
-        mlflow.log_metrics({
-            "cv_r2_mean": candidates[winner_name],
-            "cv_r2_baseline": b_r2,
-            "lift_over_baseline": candidates[winner_name] - b_r2,
-        })
+        mlflow.log_metrics(
+            {
+                "cv_r2_mean": candidates[winner_name],
+                "cv_r2_baseline": b_r2,
+                "lift_over_baseline": candidates[winner_name] - b_r2,
+            }
+        )
         if winner_name == "XGBoost":
             mlflow.xgboost.log_model(final_model, artifact_path="model")
         mlflow.log_artifact(str(OUT_DIR / "model_a_metrics.json"))
@@ -562,12 +623,19 @@ def run_flagship_model(sold: pd.DataFrame):
 
     try:
         from src.models.registry import evaluate_and_promote
-        evaluate_and_promote("flagship_price_model", run_id, metrics["cv_r2_mean"], "cv_r2_mean", 0.002)
+
+        evaluate_and_promote(
+            "flagship_price_model", run_id, metrics["cv_r2_mean"], "cv_r2_mean", 0.002
+        )
     except Exception as e:
         log.error(f"Failed to evaluate and promote Model A: {e}")
 
-    log.info("  FLAGSHIP saved — R²=%.4f  winner=%s  run_id=%s",
-             candidates[winner_name], winner_name, run_id)
+    log.info(
+        "  FLAGSHIP saved — R²=%.4f  winner=%s  run_id=%s",
+        candidates[winner_name],
+        winner_name,
+        run_id,
+    )
     return final_model, metrics
 
 
@@ -606,8 +674,9 @@ def run_premium_detector(sold: pd.DataFrame):
     # Logistic Baseline
     log.info("  [Baseline] Logistic Regression...")
     lr = LogisticRegression(max_iter=500, random_state=42)
-    lr_auc = cross_val_score(lr, StandardScaler().fit_transform(X), y,
-                             cv=skf, scoring="roc_auc").mean()
+    lr_auc = cross_val_score(
+        lr, StandardScaler().fit_transform(X), y, cv=skf, scoring="roc_auc"
+    ).mean()
     log.info("  Logistic AUC=%.4f", lr_auc)
 
     # Random Forest
@@ -618,6 +687,7 @@ def run_premium_detector(sold: pd.DataFrame):
 
     # XGBoost + Optuna
     log.info("  [XGB] XGBoost + Optuna (40 trials)...")
+
     def xgb_obj(trial):
         p = {
             "n_estimators": trial.suggest_int("n_estimators", 100, 500),
@@ -625,13 +695,21 @@ def run_premium_detector(sold: pd.DataFrame):
             "learning_rate": trial.suggest_float("lr", 0.005, 0.3, log=True),
             "subsample": trial.suggest_float("ss", 0.6, 1.0),
             "colsample_bytree": trial.suggest_float("cbt", 0.6, 1.0),
-            "random_state": 42, "verbosity": 0, "eval_metric": "auc",
+            "random_state": 42,
+            "verbosity": 0,
+            "eval_metric": "auc",
         }
-        return cross_val_score(xgb.XGBClassifier(**p), X, y,
-                               cv=StratifiedKFold(5, shuffle=True, random_state=42),
-                               scoring="roc_auc").mean()
-    xgb_study = optuna.create_study(direction="maximize",
-                                    sampler=optuna.samplers.TPESampler(seed=42))
+        return cross_val_score(
+            xgb.XGBClassifier(**p),
+            X,
+            y,
+            cv=StratifiedKFold(5, shuffle=True, random_state=42),
+            scoring="roc_auc",
+        ).mean()
+
+    xgb_study = optuna.create_study(
+        direction="maximize", sampler=optuna.samplers.TPESampler(seed=42)
+    )
     xgb_study.optimize(xgb_obj, n_trials=40, show_progress_bar=False)
     xgb_raw = xgb_study.best_params
     param_map = {"lr": "learning_rate", "ss": "subsample", "cbt": "colsample_bytree"}
@@ -644,6 +722,7 @@ def run_premium_detector(sold: pd.DataFrame):
 
     # LightGBM + Optuna
     log.info("  [LGB] LightGBM + Optuna (40 trials)...")
+
     def lgb_obj(trial):
         p = {
             "n_estimators": trial.suggest_int("n_estimators", 100, 500),
@@ -652,13 +731,20 @@ def run_premium_detector(sold: pd.DataFrame):
             "num_leaves": trial.suggest_int("num_leaves", 15, 127),
             "subsample": trial.suggest_float("subsample", 0.6, 1.0),
             "colsample_bytree": trial.suggest_float("colsample_bytree", 0.6, 1.0),
-            "random_state": 42, "verbosity": -1,
+            "random_state": 42,
+            "verbosity": -1,
         }
-        return cross_val_score(lgb.LGBMClassifier(**p), X, y,
-                               cv=StratifiedKFold(5, shuffle=True, random_state=42),
-                               scoring="roc_auc").mean()
-    lgb_study = optuna.create_study(direction="maximize",
-                                    sampler=optuna.samplers.TPESampler(seed=42))
+        return cross_val_score(
+            lgb.LGBMClassifier(**p),
+            X,
+            y,
+            cv=StratifiedKFold(5, shuffle=True, random_state=42),
+            scoring="roc_auc",
+        ).mean()
+
+    lgb_study = optuna.create_study(
+        direction="maximize", sampler=optuna.samplers.TPESampler(seed=42)
+    )
     lgb_study.optimize(lgb_obj, n_trials=40, show_progress_bar=False)
     lgb_p = {**lgb_study.best_params, "random_state": 42, "verbosity": -1}
     lgb_clf = lgb.LGBMClassifier(**lgb_p)
@@ -689,13 +775,14 @@ def run_premium_detector(sold: pd.DataFrame):
 
     # Calibration
     from sklearn.model_selection import train_test_split
-    X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.25, random_state=42,
-                                                  stratify=y)
+
+    X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
     cal_model = CalibratedClassifierCV(
-        winner_map[winner_name].__class__(**({} if winner_name == "Logistic"
-                                             else xgb_p if winner_name == "XGBoost"
-                                             else lgb_p)),
-        cv=3, method="isotonic"
+        winner_map[winner_name].__class__(
+            **({} if winner_name == "Logistic" else xgb_p if winner_name == "XGBoost" else lgb_p)
+        ),
+        cv=3,
+        method="isotonic",
     )
     cal_model.fit(X_tr, y_tr)
     cal_probs = cal_model.predict_proba(X_val)[:, 1]
@@ -721,17 +808,28 @@ def run_premium_detector(sold: pd.DataFrame):
     pred_sample["premium_label"] = pred_sample["premium_prob"].apply(
         lambda p: "Premium" if p >= 0.6 else ("Standard" if p <= 0.4 else "Borderline")
     )
-    pred_sample[[
-        "listing_id", "tower_number", "unit_category", "floor_area_sqft",
-        "sale_price_usd", "price_per_sqft", "tower_cat_median_psf",
-        "is_premium", "premium_prob", "premium_label"
-    ]].to_csv(OUT_DIR / "model_b_predictions.csv", index=False)
+    pred_sample[
+        [
+            "listing_id",
+            "tower_number",
+            "unit_category",
+            "floor_area_sqft",
+            "sale_price_usd",
+            "price_per_sqft",
+            "tower_cat_median_psf",
+            "is_premium",
+            "premium_prob",
+            "premium_label",
+        ]
+    ].to_csv(OUT_DIR / "model_b_predictions.csv", index=False)
 
     joblib.dump(final_model, OUT_DIR / "model_b_premium_detector.pkl")
 
     comp_df = pd.DataFrame(
-        [{"Model": k, "CV_AUC": round(v, 4), "Winner": k == winner_name}
-         for k, v in candidates.items()]
+        [
+            {"Model": k, "CV_AUC": round(v, 4), "Winner": k == winner_name}
+            for k, v in candidates.items()
+        ]
     ).sort_values("CV_AUC", ascending=False)
     comp_df.to_csv(OUT_DIR / "model_b_comparison.csv", index=False)
 
@@ -760,7 +858,10 @@ def run_premium_detector(sold: pd.DataFrame):
 
     try:
         from src.models.registry import evaluate_and_promote
-        evaluate_and_promote("premium_listing_detector", run_id, metrics["cv_auc_mean"], "cv_auc_mean", 0.0)
+
+        evaluate_and_promote(
+            "premium_listing_detector", run_id, metrics["cv_auc_mean"], "cv_auc_mean", 0.0
+        )
     except Exception as e:
         log.error(f"Failed to evaluate and promote Model B: {e}")
 
@@ -791,8 +892,8 @@ def run_segment_classifier(clients: pd.DataFrame):
     CAT_COLS = ["country", "referral_channel", "age_group"]
     NUM_COLS = ["age", "satisfaction_score"]
     BIN_COLS = ["corp_flag", "loan_flag", "gender_flag", "invest_intent"]
-    
-    # Feature Engineering Audit: age_group is redundant with age, gender_flag is noise. 
+
+    # Feature Engineering Audit: age_group is redundant with age, gender_flag is noise.
     # But to maintain strict API backward compatibility, we keep all inputs and just use them.
     FEATURE_COLS = NUM_COLS + BIN_COLS + CAT_COLS
 
@@ -804,20 +905,24 @@ def run_segment_classifier(clients: pd.DataFrame):
     n_classes = len(np.unique(y))
 
     # Strict 15% Holdout Test Set to prevent Optuna data snooping
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.15, random_state=42, stratify=y)
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.15, random_state=42, stratify=y
+    )
 
     log.info("  N_train=%d  N_test=%d  Classes=%d", len(X_train), len(X_test), n_classes)
 
     # Preprocessing Pipeline (No Leakage!)
     preprocessor = ColumnTransformer(
         transformers=[
-            ('num', StandardScaler(), NUM_COLS),
-            ('cat', OrdinalEncoder(handle_unknown='use_encoded_value', unknown_value=-1), CAT_COLS),
-            ('bin', 'passthrough', BIN_COLS)
-        ])
+            ("num", StandardScaler(), NUM_COLS),
+            ("cat", OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1), CAT_COLS),
+            ("bin", "passthrough", BIN_COLS),
+        ]
+    )
 
     # XGBoost + Optuna on Training Set ONLY
     log.info("  [XGB] XGBoost + Optuna (30 trials) on Train Set...")
+
     def xgb_obj(trial):
         p = {
             "n_estimators": trial.suggest_int("n_estimators", 100, 300),
@@ -825,44 +930,77 @@ def run_segment_classifier(clients: pd.DataFrame):
             "learning_rate": trial.suggest_float("lr", 0.01, 0.2, log=True),
             "subsample": trial.suggest_float("ss", 0.6, 1.0),
             "colsample_bytree": trial.suggest_float("cbt", 0.6, 1.0),
-            "random_state": 42, "verbosity": 0,
-            "objective": "multi:softmax", "num_class": n_classes,
+            "random_state": 42,
+            "verbosity": 0,
+            "objective": "multi:softmax",
+            "num_class": n_classes,
         }
-        pipe = Pipeline([('prep', preprocessor), ('clf', xgb.XGBClassifier(**p))])
-        return cross_val_score(pipe, X_train, y_train,
-                               cv=StratifiedKFold(5, shuffle=True, random_state=42),
-                               scoring="f1_weighted").mean()
-                               
-    xgb_study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=42))
+        pipe = Pipeline([("prep", preprocessor), ("clf", xgb.XGBClassifier(**p))])
+        return cross_val_score(
+            pipe,
+            X_train,
+            y_train,
+            cv=StratifiedKFold(5, shuffle=True, random_state=42),
+            scoring="f1_weighted",
+        ).mean()
+
+    xgb_study = optuna.create_study(
+        direction="maximize", sampler=optuna.samplers.TPESampler(seed=42)
+    )
     xgb_study.optimize(xgb_obj, n_trials=30, show_progress_bar=False)
-    
-    xgb_p = {"n_estimators": xgb_study.best_params["n_estimators"], 
-             "max_depth": xgb_study.best_params["max_depth"], 
-             "learning_rate": xgb_study.best_params["lr"],
-             "subsample": xgb_study.best_params["ss"], 
-             "colsample_bytree": xgb_study.best_params["cbt"],
-             "random_state": 42, "verbosity": 0, "objective": "multi:softmax", "num_class": n_classes}
-             
-    xgb_model = Pipeline([('prep', preprocessor), ('clf', xgb.XGBClassifier(**xgb_p))])
-    
+
+    xgb_p = {
+        "n_estimators": xgb_study.best_params["n_estimators"],
+        "max_depth": xgb_study.best_params["max_depth"],
+        "learning_rate": xgb_study.best_params["lr"],
+        "subsample": xgb_study.best_params["ss"],
+        "colsample_bytree": xgb_study.best_params["cbt"],
+        "random_state": 42,
+        "verbosity": 0,
+        "objective": "multi:softmax",
+        "num_class": n_classes,
+    }
+
+    xgb_model = Pipeline([("prep", preprocessor), ("clf", xgb.XGBClassifier(**xgb_p))])
+
     # LightGBM Baseline on Training Set
     log.info("  [LGB] LightGBM...")
-    lgb_model = Pipeline([
-        ('prep', preprocessor), 
-        ('clf', lgb.LGBMClassifier(n_estimators=150, max_depth=5, learning_rate=0.05, random_state=42, verbosity=-1))
-    ])
+    lgb_model = Pipeline(
+        [
+            ("prep", preprocessor),
+            (
+                "clf",
+                lgb.LGBMClassifier(
+                    n_estimators=150, max_depth=5, learning_rate=0.05, random_state=42, verbosity=-1
+                ),
+            ),
+        ]
+    )
 
-    xgb_cv_f1 = cross_val_score(xgb_model, X_train, y_train, cv=StratifiedKFold(5, shuffle=True, random_state=42), scoring="f1_weighted").mean()
-    lgb_cv_f1 = cross_val_score(lgb_model, X_train, y_train, cv=StratifiedKFold(5, shuffle=True, random_state=42), scoring="f1_weighted").mean()
+    xgb_cv_f1 = cross_val_score(
+        xgb_model,
+        X_train,
+        y_train,
+        cv=StratifiedKFold(5, shuffle=True, random_state=42),
+        scoring="f1_weighted",
+    ).mean()
+    lgb_cv_f1 = cross_val_score(
+        lgb_model,
+        X_train,
+        y_train,
+        cv=StratifiedKFold(5, shuffle=True, random_state=42),
+        scoring="f1_weighted",
+    ).mean()
 
     winner_name = "XGBoost" if xgb_cv_f1 >= lgb_cv_f1 else "LightGBM"
     final_model = xgb_model if winner_name == "XGBoost" else lgb_model
-    
+
     # Fit on full Training Set and evaluate on UNSEEN Holdout Set
     final_model.fit(X_train, y_train)
     y_pred = final_model.predict(X_test)
-    
+
     from sklearn.metrics import f1_score, accuracy_score
+
     test_f1 = f1_score(y_test, y_pred, average="weighted")
     test_acc = accuracy_score(y_test, y_pred)
     log.info("  %s Holdout F1=%.4f  Acc=%.4f (True Generalization)", winner_name, test_f1, test_acc)
@@ -879,19 +1017,27 @@ def run_segment_classifier(clients: pd.DataFrame):
     # Note: We save the entire Pipeline (which includes the preprocessor)
     joblib.dump(final_model, OUT_DIR / "model_c_segment_classifier.pkl")
     # For dashboard backward compatibility, we also extract and save the OrdinalEncoder
-    joblib.dump(final_model.named_steps['prep'].named_transformers_['cat'], OUT_DIR / "model_c_encoder.pkl")
+    joblib.dump(
+        final_model.named_steps["prep"].named_transformers_["cat"], OUT_DIR / "model_c_encoder.pkl"
+    )
 
     # SHAP
     log.info("  Computing SHAP...")
     X_shap = X_test.sample(min(500, len(X_test)), random_state=42)
-    
+
     if winner_name == "XGBoost":
         try:
-            X_shap_transformed = final_model.named_steps['prep'].transform(X_shap)
+            X_shap_transformed = final_model.named_steps["prep"].transform(X_shap)
             # Create a DataFrame with the transformed features to match columns
-            X_shap_transformed_df = pd.DataFrame(X_shap_transformed, columns=FEATURE_COLS, index=X_shap.index)
-            shap_df = shap_from_booster(final_model.named_steps['clf'], X_shap_transformed_df, FEATURE_COLS)
-            shap_global(shap_df, FEATURE_COLS).to_csv(OUT_DIR / "model_c_shap_global.csv", index=False)
+            X_shap_transformed_df = pd.DataFrame(
+                X_shap_transformed, columns=FEATURE_COLS, index=X_shap.index
+            )
+            shap_df = shap_from_booster(
+                final_model.named_steps["clf"], X_shap_transformed_df, FEATURE_COLS
+            )
+            shap_global(shap_df, FEATURE_COLS).to_csv(
+                OUT_DIR / "model_c_shap_global.csv", index=False
+            )
         except Exception as e:
             log.warning("SHAP generation failed for Pipeline: %s", e)
 
@@ -910,7 +1056,9 @@ def run_segment_classifier(clients: pd.DataFrame):
         "n_train": len(X_train),
         "n_test": len(X_test),
         "cv_folds": 5,
-        "cv_f1_weighted_mean": round(float(xgb_cv_f1 if winner_name == "XGBoost" else lgb_cv_f1), 4),
+        "cv_f1_weighted_mean": round(
+            float(xgb_cv_f1 if winner_name == "XGBoost" else lgb_cv_f1), 4
+        ),
         "holdout_f1_weighted": round(float(test_f1), 4),
         "holdout_accuracy": round(float(test_acc), 4),
         "label_to_name": {str(k): v for k, v in label_map.items()},
@@ -931,7 +1079,14 @@ def run_segment_classifier(clients: pd.DataFrame):
 
     try:
         from src.models.registry import evaluate_and_promote
-        evaluate_and_promote("buyer_segment_classifier", run_id, metrics["cv_f1_weighted_mean"], "cv_f1_weighted", 0.002)
+
+        evaluate_and_promote(
+            "buyer_segment_classifier",
+            run_id,
+            metrics["cv_f1_weighted_mean"],
+            "cv_f1_weighted",
+            0.002,
+        )
     except Exception as e:
         log.error(f"Failed to evaluate and promote Model C: {e}")
 
@@ -955,19 +1110,19 @@ master = {
     "refused_models": {
         "high_value_buyer_clf": {
             "reason": "5-fold CV AUC=0.511. Demographic features (age, country, loan, corp) "
-                      "have no statistical association with transaction-derived targets. "
-                      "Confirmed by chi2 tests (p>0.50 for all categorical features) and "
-                      "t-tests (p=0.018 for age but effect size r<0.05). "
-                      "Shipping this model would be scientifically dishonest.",
+            "have no statistical association with transaction-derived targets. "
+            "Confirmed by chi2 tests (p>0.50 for all categorical features) and "
+            "t-tests (p=0.018 for age but effect size r<0.05). "
+            "Shipping this model would be scientifically dishonest.",
         },
         "spend_regression_from_demographics": {
             "reason": "5-fold CV R²=-0.178. Total spend is driven 71% by n_purchases count "
-                      "(corr=0.71) and 96% of per-transaction price variance is explained by "
-                      "floor area alone. Client demographics carry zero signal.",
+            "(corr=0.71) and 96% of per-transaction price variance is explained by "
+            "floor area alone. Client demographics carry zero signal.",
         },
         "investment_intent_xgboost": {
             "reason": "Original model AUC=0.4918. Target was derived from acquisition_purpose "
-                      "which was also a training feature — circular target. Removed permanently.",
+            "which was also a training feature — circular target. Removed permanently.",
         },
     },
     "data_finding": (

@@ -1,0 +1,7 @@
+feature_a,feature_b,interaction_strength
+floor_area_sqft,log_area,0.002
+floor_area_sqft,unit_is_office,0.0009
+floor_area_sqft,tower_number,0.0327
+log_area,unit_is_office,0.0287
+log_area,tower_number,0.009
+unit_is_office,tower_number,0.0253

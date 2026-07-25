@@ -1,12 +1,15 @@
 """
 Test inference to generate logs for the Model Health Dashboard.
 """
+
 import sys
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src.serving.inference import score_property_price, score_pricing_anomaly, score_client_segment
+
 
 def run():
     print("Generating Property Price Inferences...")
@@ -17,7 +20,7 @@ def run():
             "unit_number": 10,
             "unit_category": "Apartment",
             "txn_month": 6,
-            "txn_year": 2025
+            "txn_year": 2025,
         }
         res = score_property_price(input_data)
         print(f"Area {area}: ${res.get('predicted_price_usd')}")
@@ -30,7 +33,7 @@ def run():
             "unit_number": 20,
             "unit_category": "Apartment",
             "txn_month": 6,
-            "txn_year": 2025
+            "txn_year": 2025,
         }
         res = score_pricing_anomaly(input_data)
         print(f"Area {area}: {res.get('label')}")
@@ -46,10 +49,11 @@ def run():
             "invest_intent": 1,
             "country": "United States",
             "referral_channel": "Direct",
-            "age_group": None
+            "age_group": None,
         }
         res = score_client_segment(input_data)
         print(f"Age {age}: {res.get('predicted_segment_name')}")
+
 
 if __name__ == "__main__":
     run()

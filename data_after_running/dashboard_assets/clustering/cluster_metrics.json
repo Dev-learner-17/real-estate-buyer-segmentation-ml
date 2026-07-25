@@ -1,0 +1,7 @@
+{
+  "k": 4,
+  "silhouette_score": 0.1489,
+  "ari_vs_gmm": 0.57,
+  "ari_vs_hierarchical": 0.51,
+  "generated_at": "2026-07-25T11:26:21.451973"
+}

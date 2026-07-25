@@ -1,0 +1,23 @@
+Feature,Type,Description
+client_id,ID,Unique client identifier
+country,Categorical,Buyer's country of origin
+age,Numeric,Buyer age in years
+n_properties,Numeric,Number of properties transacted
+avg_price,Numeric,Average property sale price (USD)
+avg_area,Numeric,Average property floor area (sqft)
+avg_price_psf,Numeric,Average price per square foot (USD/sqft)
+satisfaction,Numeric,Customer satisfaction score (1-5)
+loan_flag,Binary,"1 if buyer applied for loan, 0 otherwise"
+corp_flag,Binary,1 if buyer is a corporate entity
+recency_days,Numeric,Days since last transaction (RFM Recency)
+frequency,Numeric,Number of completed transactions (RFM Frequency)
+rfm_total,Numeric,Composite RFM score
+rfm_segment,Categorical,"RFM tier label (Champions, Loyal Customers, etc.)"
+cluster_km,Categorical,K-Means cluster assignment (0-3)
+segment_code,Categorical,Segment code (C1-C4)
+segment_name,Categorical,"Segment label (Global Investors, etc.)"
+investment_score,Numeric,Composite investment score (0-100)
+investment_tier,Categorical,Investment tier (Bronze/Silver/Gold/Platinum)
+gmm_uncertainty,Numeric,"GMM posterior uncertainty (0=certain, 1=ambiguous)"
+intent_proba_cal,Numeric,Calibrated investment intent probability (Model C output)
+investment_pct,Numeric,Proportion of properties flagged as investments

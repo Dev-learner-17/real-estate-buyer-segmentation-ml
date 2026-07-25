@@ -10,6 +10,7 @@ Uses fpdf2 to produce a single-click PDF export with:
   - Risk register
   - Strategic recommendations
 """
+
 from __future__ import annotations
 
 import io
@@ -20,20 +21,21 @@ import pandas as pd
 
 try:
     from fpdf import FPDF, XPos, YPos
+
     FPDF_AVAILABLE = True
 except ImportError:
     FPDF_AVAILABLE = False
 
 
 # ── Colour palette ────────────────────────────────────────────────────────────
-_BG   = (13,  17,  23)
-_CARD = (22,  27,  34)
-_ACC  = (88, 166, 255)   # blue accent
-_GRN  = (46, 160,  67)
-_RED  = (248, 81,  73)
-_GLD  = (210,153,  34)
+_BG = (13, 17, 23)
+_CARD = (22, 27, 34)
+_ACC = (88, 166, 255)  # blue accent
+_GRN = (46, 160, 67)
+_RED = (248, 81, 73)
+_GLD = (210, 153, 34)
 _TEXT = (230, 237, 243)
-_GREY = (139,148,158)
+_GREY = (139, 148, 158)
 
 
 class ParcldPDF(FPDF):
@@ -48,8 +50,7 @@ class ParcldPDF(FPDF):
         self.set_y(5)
         self.set_font("Helvetica", "B", 9)
         self.set_text_color(*_TEXT)
-        self.cell(0, 8, "PARCL — REAL ESTATE BUYER INTELLIGENCE  ·  CONFIDENTIAL",
-                  align="C")
+        self.cell(0, 8, "PARCL — REAL ESTATE BUYER INTELLIGENCE  ·  CONFIDENTIAL", align="C")
         self.ln(14)
 
     def footer(self) -> None:
@@ -60,7 +61,8 @@ class ParcldPDF(FPDF):
         self.set_font("Helvetica", "", 7)
         self.set_text_color(*_GREY)
         self.cell(
-            0, 10,
+            0,
+            10,
             f"Page {self.page_no()} · Generated {datetime.now().strftime('%Y-%m-%d %H:%M')} UTC · CONFIDENTIAL",
             align="C",
         )
@@ -144,10 +146,10 @@ def generate_executive_pdf(
 
     # Cover stats
     stats = [
-        ("Total Portfolio",  f"${kpis.get('total_revenue', 0)/1e6:.1f}M"),
-        ("Active Buyers",    f"{kpis.get('total_customers', 0):,}"),
-        ("Markets",          str(kpis.get('countries', 0))),
-        ("Segments",         str(kpis.get('segments', 0))),
+        ("Total Portfolio", f"${kpis.get('total_revenue', 0)/1e6:.1f}M"),
+        ("Active Buyers", f"{kpis.get('total_customers', 0):,}"),
+        ("Markets", str(kpis.get("countries", 0))),
+        ("Segments", str(kpis.get("segments", 0))),
     ]
     y_start = 195
     for i, (label, val) in enumerate(stats):
@@ -159,16 +161,16 @@ def generate_executive_pdf(
     pdf.section_title("Portfolio KPIs")
 
     kpi_rows = [
-        ("Total Revenue",       f"${kpis.get('total_revenue', 0)/1e6:.2f}M"),
-        ("Avg Sale Price",      f"${kpis.get('avg_sale_price', 0):,.0f}"),
-        ("Investment Rate",     f"{kpis.get('investment_rate', 0)*100:.1f}%"),
-        ("Loan Penetration",    f"{kpis.get('loan_rate', 0)*100:.1f}%"),
-        ("Corporate Rate",      f"{kpis.get('corporate_rate', 0)*100:.1f}%"),
-        ("Countries",           str(kpis.get('countries', 0))),
-        ("Premium Det. AUC",    f"{model_metrics.get('auc', 0):.4f}"),
-        ("Silhouette Score",    f"{kpis.get('silhouette_score', 0):.4f}"),
-        ("Top Segment",         kpis.get('top_segment', 'N/A')),
-        ("Top Country",         kpis.get('top_country', 'N/A')),
+        ("Total Revenue", f"${kpis.get('total_revenue', 0)/1e6:.2f}M"),
+        ("Avg Sale Price", f"${kpis.get('avg_sale_price', 0):,.0f}"),
+        ("Investment Rate", f"{kpis.get('investment_rate', 0)*100:.1f}%"),
+        ("Loan Penetration", f"{kpis.get('loan_rate', 0)*100:.1f}%"),
+        ("Corporate Rate", f"{kpis.get('corporate_rate', 0)*100:.1f}%"),
+        ("Countries", str(kpis.get("countries", 0))),
+        ("Premium Det. AUC", f"{model_metrics.get('auc', 0):.4f}"),
+        ("Silhouette Score", f"{kpis.get('silhouette_score', 0):.4f}"),
+        ("Top Segment", kpis.get("top_segment", "N/A")),
+        ("Top Country", kpis.get("top_country", "N/A")),
     ]
 
     pdf.set_fill_color(*_CARD)
@@ -191,7 +193,7 @@ def generate_executive_pdf(
 
     if not seg_df.empty:
         headers = ["Segment", "Buyers", "Revenue ($M)", "Inv Score", "Loan %"]
-        col_w   = [60, 25, 35, 30, 30]
+        col_w = [60, 25, 35, 30, 30]
         pdf.set_fill_color(*_ACC)
         pdf.set_font("Helvetica", "B", 8)
         pdf.set_text_color(255, 255, 255)
@@ -254,9 +256,9 @@ def generate_executive_pdf(
 
         sev_colors = {
             "CRITICAL": _RED,
-            "HIGH":     (230, 130, 50),
-            "MEDIUM":   _GLD,
-            "LOW":      _GRN,
+            "HIGH": (230, 130, 50),
+            "MEDIUM": _GLD,
+            "LOW": _GRN,
         }
         for alert in alerts[:8]:
             color = sev_colors.get(alert["severity"], _GREY)

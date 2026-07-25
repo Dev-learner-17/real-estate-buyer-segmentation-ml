@@ -13,6 +13,7 @@ Design:
     - apply_global_filters(df) applies all active filters to any DataFrame
     - get_filter_badge() returns HTML badge showing active filter count
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -24,15 +25,15 @@ import streamlit as st
 from src.config.settings import SEGMENT_COLORS, APP_TITLE, APP_ICON, APP_VERSION, fmt_money
 
 # ── Filter session-state keys ─────────────────────────────────────────────────
-_K_INIT      = "gf_initialized"
+_K_INIT = "gf_initialized"
 _K_COUNTRIES = "gf_countries"
-_K_SEGMENTS  = "gf_segments"
-_K_TIERS     = "gf_tiers"
-_K_TYPES     = "gf_client_types"
-_K_SCORE     = "gf_score_range"
+_K_SEGMENTS = "gf_segments"
+_K_TIERS = "gf_tiers"
+_K_TYPES = "gf_client_types"
+_K_SCORE = "gf_score_range"
 
-_ALL_TIERS   = ["Bronze", "Silver", "Gold", "Platinum"]
-_ALL_TYPES   = ["Loan Buyer", "Cash Buyer", "Corporate"]
+_ALL_TIERS = ["Bronze", "Silver", "Gold", "Platinum"]
+_ALL_TYPES = ["Loan Buyer", "Cash Buyer", "Corporate"]
 
 
 # ── Initialization ────────────────────────────────────────────────────────────
@@ -40,11 +41,11 @@ def init_filters() -> None:
     """Idempotent: initialize filter keys in session state."""
     if not st.session_state.get(_K_INIT):
         st.session_state[_K_COUNTRIES] = []
-        st.session_state[_K_SEGMENTS]  = []
-        st.session_state[_K_TIERS]     = []
-        st.session_state[_K_TYPES]     = []
-        st.session_state[_K_SCORE]     = (0, 100)
-        st.session_state[_K_INIT]      = True
+        st.session_state[_K_SEGMENTS] = []
+        st.session_state[_K_TIERS] = []
+        st.session_state[_K_TYPES] = []
+        st.session_state[_K_SCORE] = (0, 100)
+        st.session_state[_K_INIT] = True
 
 
 # ── Sidebar renderer ──────────────────────────────────────────────────────────
@@ -73,6 +74,7 @@ def render_global_sidebar(df: Optional[pd.DataFrame] = None) -> None:
         try:
             from src.utils.data_loader import safe_load_json
             from src.config.settings import P_KPI
+
             kpis = safe_load_json(P_KPI / "executive_kpis.json")
             if kpis:
                 st.markdown(
@@ -120,8 +122,7 @@ def render_global_sidebar(df: Optional[pd.DataFrame] = None) -> None:
             ("🚀", "AI Strategy Center"),
         ]
         nav_html = "".join(
-            f'<div class="nav-item">{icon} <span>{name}</span></div>'
-            for icon, name in nav_pages
+            f'<div class="nav-item">{icon} <span>{name}</span></div>' for icon, name in nav_pages
         )
         st.markdown(f'<div class="nav-list">{nav_html}</div>', unsafe_allow_html=True)
 
@@ -135,8 +136,9 @@ def render_global_sidebar(df: Optional[pd.DataFrame] = None) -> None:
 
         if df is not None:
             # Country
-            all_countries = sorted(df["country"].dropna().unique().tolist()) \
-                if "country" in df.columns else []
+            all_countries = (
+                sorted(df["country"].dropna().unique().tolist()) if "country" in df.columns else []
+            )
             sel_countries = st.multiselect(
                 "🌍 Countries",
                 options=all_countries,
@@ -147,8 +149,11 @@ def render_global_sidebar(df: Optional[pd.DataFrame] = None) -> None:
             st.session_state[_K_COUNTRIES] = sel_countries
 
             # Segment
-            all_segments = sorted(df["segment_name"].dropna().unique().tolist()) \
-                if "segment_name" in df.columns else list(SEGMENT_COLORS.keys())
+            all_segments = (
+                sorted(df["segment_name"].dropna().unique().tolist())
+                if "segment_name" in df.columns
+                else list(SEGMENT_COLORS.keys())
+            )
             sel_segments = st.multiselect(
                 "🎯 Segments",
                 options=all_segments,
@@ -181,7 +186,8 @@ def render_global_sidebar(df: Optional[pd.DataFrame] = None) -> None:
             # Score range
             score_range = st.slider(
                 "📈 Investment Score",
-                0, 100,
+                0,
+                100,
                 value=st.session_state.get(_K_SCORE, (0, 100)),
                 key="_gf_widget_score",
             )
@@ -190,7 +196,7 @@ def render_global_sidebar(df: Optional[pd.DataFrame] = None) -> None:
         # Active filter count badge
         n_active = _count_active_filters()
         badge_color = "#F85149" if n_active > 0 else "#2EA043"
-        badge_text  = f"{n_active} active" if n_active else "none"
+        badge_text = f"{n_active} active" if n_active else "none"
         st.markdown(
             f"""
             <div style="display:flex;justify-content:space-between;
@@ -259,11 +265,15 @@ def apply_global_filters(df: pd.DataFrame) -> pd.DataFrame:
     if client_types:
         mask = pd.Series(False, index=result.index)
         if "Loan Buyer" in client_types and "loan_flag" in result.columns:
-            mask |= (result["loan_flag"] == 1) & (result.get("corp_flag", pd.Series(0, index=result.index)) == 0)
+            mask |= (result["loan_flag"] == 1) & (
+                result.get("corp_flag", pd.Series(0, index=result.index)) == 0
+            )
         if "Cash Buyer" in client_types and "loan_flag" in result.columns:
-            mask |= (result["loan_flag"] == 0) & (result.get("corp_flag", pd.Series(0, index=result.index)) == 0)
+            mask |= (result["loan_flag"] == 0) & (
+                result.get("corp_flag", pd.Series(0, index=result.index)) == 0
+            )
         if "Corporate" in client_types and "corp_flag" in result.columns:
-            mask |= (result["corp_flag"] == 1)
+            mask |= result["corp_flag"] == 1
         if mask.any():
             result = result[mask]
 
@@ -274,11 +284,16 @@ def apply_global_filters(df: pd.DataFrame) -> pd.DataFrame:
 def _count_active_filters() -> int:
     """Return number of non-default filter conditions active."""
     n = 0
-    if st.session_state.get(_K_COUNTRIES):  n += 1
-    if st.session_state.get(_K_SEGMENTS):   n += 1
-    if st.session_state.get(_K_TIERS):      n += 1
-    if st.session_state.get(_K_TYPES):      n += 1
-    if st.session_state.get(_K_SCORE, (0, 100)) != (0, 100): n += 1
+    if st.session_state.get(_K_COUNTRIES):
+        n += 1
+    if st.session_state.get(_K_SEGMENTS):
+        n += 1
+    if st.session_state.get(_K_TIERS):
+        n += 1
+    if st.session_state.get(_K_TYPES):
+        n += 1
+    if st.session_state.get(_K_SCORE, (0, 100)) != (0, 100):
+        n += 1
     return n
 
 

@@ -1,0 +1,77 @@
+{
+  "version": "2.0",
+  "project": "Parcl Real Estate ML \u2014 FAANG Edition",
+  "generated_at": "2026-07-25T11:44:35.487711",
+  "flagship": {
+    "model": "Property Price Forecasting [LinearBaseline]",
+    "winner": "LinearBaseline",
+    "target": "log1p(sale_price_usd)",
+    "features": [
+      "floor_area_sqft",
+      "log_area",
+      "unit_is_office",
+      "tower_number",
+      "unit_number",
+      "txn_month_sin",
+      "txn_month_cos",
+      "txn_year"
+    ],
+    "n_train": 7305,
+    "cv_folds": 5,
+    "cv_r2_mean": 0.9399,
+    "r2": 0.9399,
+    "cv_r2_std": 0.0034,
+    "mae_usd": 27042.0,
+    "mae": 27042.0,
+    "model_comparison": {
+      "LinearBaseline": 0.9399316055547171,
+      "RandomForest": 0.9365595282002481,
+      "XGBoost": 0.9391961516306854,
+      "LightGBM": 0.9391754385681292
+    },
+    "leakage_check": "CLEAN \u2014 price_per_sqft removed (derived from target)",
+    "generated_at": "2026-07-25T11:39:16.119888"
+  },
+  "model_b_premium": {
+    "model": "Premium Listing Detector [Logistic]",
+    "winner": "Logistic",
+    "target": "is_premium (price_per_sqft >= global_75th_percentile_psf)",
+    "features": [
+      "floor_area_sqft",
+      "log_area",
+      "unit_is_office",
+      "tower_number",
+      "unit_number",
+      "txn_month_sin",
+      "txn_month_cos",
+      "txn_year"
+    ],
+    "n_train": 7305,
+    "cv_folds": 5,
+    "cv_auc_mean": 0.5609,
+    "cv_f1_mean": 0.0118,
+    "class_balance_premium": 0.2501,
+    "model_comparison": {
+      "Logistic": 0.5609085407488396,
+      "RandomForest": 0.5367125969552407,
+      "XGBoost": 0.5528553296765042,
+      "LightGBM": 0.5478896081247978
+    },
+    "generated_at": "2026-07-25T11:44:35.404245"
+  },
+  "model_c_segment": {
+    "status": "skipped"
+  },
+  "refused_models": {
+    "high_value_buyer_clf": {
+      "reason": "5-fold CV AUC=0.511. Demographic features (age, country, loan, corp) have no statistical association with transaction-derived targets. Confirmed by chi2 tests (p>0.50 for all categorical features) and t-tests (p=0.018 for age but effect size r<0.05). Shipping this model would be scientifically dishonest."
+    },
+    "spend_regression_from_demographics": {
+      "reason": "5-fold CV R\u00b2=-0.178. Total spend is driven 71% by n_purchases count (corr=0.71) and 96% of per-transaction price variance is explained by floor area alone. Client demographics carry zero signal."
+    },
+    "investment_intent_xgboost": {
+      "reason": "Original model AUC=0.4918. Target was derived from acquisition_purpose which was also a training feature \u2014 circular target. Removed permanently."
+    }
+  },
+  "data_finding": "The dataset appears to be synthetically generated. Buyer demographics are statistically independent of transaction outcomes. Real signal exists exclusively in property attributes (area, tower, unit type). This limits ML to property-centric models and is transparently documented."
+}

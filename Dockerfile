@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Install python dependencies
 COPY requirements.txt .
+COPY requirements/ ./requirements/
 RUN pip wheel --no-cache-dir --no-deps --wheel-dir /app/wheels -r requirements.txt
 RUN pip wheel --no-cache-dir --no-deps --wheel-dir /app/wheels streamlit-authenticator pyyaml fastapi uvicorn pydantic
 
@@ -30,6 +31,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy wheels from builder
 COPY --from=builder /app/wheels /wheels
 COPY --from=builder /app/requirements.txt .
+COPY --from=builder /app/requirements/ ./requirements/
 
 # Install dependencies
 RUN pip install --no-cache /wheels/*
