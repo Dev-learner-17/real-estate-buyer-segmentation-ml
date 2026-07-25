@@ -1,7 +1,7 @@
 {
   "version": "2.0",
   "project": "Parcl Real Estate ML \u2014 FAANG Edition",
-  "generated_at": "2026-07-25T11:44:35.487711",
+  "generated_at": "2026-07-25T15:03:33.129631",
   "flagship": {
     "model": "Property Price Forecasting [LinearBaseline]",
     "winner": "LinearBaseline",
@@ -30,7 +30,7 @@
       "LightGBM": 0.9391754385681292
     },
     "leakage_check": "CLEAN \u2014 price_per_sqft removed (derived from target)",
-    "generated_at": "2026-07-25T11:39:16.119888"
+    "generated_at": "2026-07-25T14:59:39.476612"
   },
   "model_b_premium": {
     "model": "Premium Listing Detector [Logistic]",
@@ -57,7 +57,7 @@
       "XGBoost": 0.5528553296765042,
       "LightGBM": 0.5478896081247978
     },
-    "generated_at": "2026-07-25T11:44:35.404245"
+    "generated_at": "2026-07-25T15:03:32.971004"
   },
   "model_c_segment": {
     "status": "skipped"
