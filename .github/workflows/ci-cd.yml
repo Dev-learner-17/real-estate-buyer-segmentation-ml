@@ -24,7 +24,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install ruff black mypy pytest pytest-cov
           pip install -r requirements.txt
-          pip install streamlit-authenticator fastapi uvicorn
+          pip install streamlit-authenticator fastapi uvicorn mlflow
           
       - name: Format with Black
         run: black --check .
@@ -36,7 +36,9 @@ jobs:
         run: mypy src/
         
       - name: Run Pytest
-        run: pytest tests/ --cov=src --cov=dashboard --cov-report=xml
+        run: |
+          export PYTHONPATH="${PYTHONPATH}:$(pwd)"
+          pytest tests/ --cov=src --cov=dashboard --cov-report=xml
 
   docker-build:
     needs: lint-and-test
