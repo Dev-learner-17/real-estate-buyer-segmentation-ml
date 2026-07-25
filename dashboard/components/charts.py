@@ -59,7 +59,16 @@ def _find_segment_column(df: pd.DataFrame) -> str | None:
         if not isinstance(col, str):
             continue
         key = col.strip().lower()
-        if key in {"segment", "segment_name", "cluster_name", "cluster", "label", "name", "archetype", "persona"}:
+        if key in {
+            "segment",
+            "segment_name",
+            "cluster_name",
+            "cluster",
+            "label",
+            "name",
+            "archetype",
+            "persona",
+        }:
             return col
 
     for col in df.columns:
@@ -151,7 +160,9 @@ def segment_heatmap(heatmap_df: pd.DataFrame) -> go.Figure:
     if seg_col is None:
         fig = go.Figure()
         fig.update_layout(
-            **_layout(title=f"Segment Profile Heatmap (could not identify segment column — columns: {list(df.columns)})")
+            **_layout(
+                title=f"Segment Profile Heatmap (could not identify segment column — columns: {list(df.columns)})"
+            )
         )
         return fig
     segs = df[seg_col].tolist()
@@ -190,7 +201,9 @@ def radar_chart(radar_df: pd.DataFrame) -> go.Figure:
     if seg_col is None:
         fig = go.Figure()
         fig.update_layout(
-            **_layout(title=f"Segment Profile Radar (could not identify segment column — columns: {list(df.columns)})")
+            **_layout(
+                title=f"Segment Profile Radar (could not identify segment column — columns: {list(df.columns)})"
+            )
         )
         return fig
     feat_cols = [c for c in df.columns if c != seg_col and pd.api.types.is_numeric_dtype(df[c])]
@@ -309,13 +322,17 @@ def country_segment_stacked(cs_df: pd.DataFrame) -> go.Figure:
         else:
             for count_col in ("count", "buyer_count", "n", "total", "size", "num_buyers", "cnt"):
                 if count_col in df.columns and "country" in df.columns:
-                    df["pct"] = df.groupby("country")[count_col].transform(lambda x: (x / x.sum()) * 100)
+                    df["pct"] = df.groupby("country")[count_col].transform(
+                        lambda x: (x / x.sum()) * 100
+                    )
                     break
 
     if "segment_name" not in df.columns or "country" not in df.columns:
         fig = go.Figure()
         fig.update_layout(
-            **_layout(title=f"Segment Composition by Country (required columns missing — columns: {list(df.columns)})")
+            **_layout(
+                title=f"Segment Composition by Country (required columns missing — columns: {list(df.columns)})"
+            )
         )
         return fig
 
@@ -699,9 +716,6 @@ def loan_vs_investment_bubble(seg_df: pd.DataFrame) -> go.Figure:
         )
     )
     return fig
-
-
-
 
 
 # """

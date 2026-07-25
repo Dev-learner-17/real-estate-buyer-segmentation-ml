@@ -293,7 +293,6 @@ with tab4:
         )
 
 
-
 # """
 # Page 2 — Buyer Segmentation Intelligence
 # Deep-dive into the 4 ML-derived buyer archetypes.

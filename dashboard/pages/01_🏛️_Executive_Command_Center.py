@@ -85,7 +85,9 @@ except Exception:
 
 if st.checkbox("🔍 Debug: Show column names"):
     st.write("Radar DF columns:", radar_df.columns.tolist() if radar_df is not None else "None")
-    st.write("Heatmap DF columns:", heatmap_df.columns.tolist() if heatmap_df is not None else "None")
+    st.write(
+        "Heatmap DF columns:", heatmap_df.columns.tolist() if heatmap_df is not None else "None"
+    )
     st.write("Segment summary columns:", seg.columns.tolist() if seg is not None else "None")
 
 # ── Tier-1 KPI Row ───────────────────────────────────────────────────────────
@@ -291,8 +293,6 @@ with dc3:
         file_name="executive_kpis.json",
         mime="application/json",
     )
-
-
 
 
 # """
