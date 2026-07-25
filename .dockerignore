@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.pytest_cache
+mlruns/
+models/trained/*.pkl
+models/artifacts/*.pkl
+data/raw/*.csv
+data/processed/*.csv
+logs/

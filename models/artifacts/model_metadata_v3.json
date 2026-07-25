@@ -1,0 +1,113 @@
+{
+  "version": "3.0",
+  "project": "Parcl Buyer Segmentation",
+  "generated_at": "2026-06-02T19:14:47.793673",
+  "n_clusters": 4,
+  "n_clients": 2000,
+  "silhouette_score": 0.1489,
+  "silhouette_ci_lo": 0.1449,
+  "silhouette_ci_hi": 0.1561,
+  "db_score": 1.8374,
+  "ari_km_gmm": 0.5751,
+  "ari_km_hc": 0.5763,
+  "xgb_roc_auc_test": 0.4918,
+  "xgb_roc_auc_oot": 0.4816,
+  "xgb_avg_precision": 0.3114,
+  "xgb_brier_score": 0.2496,
+  "optuna_best_val_auc": 0.5729,
+  "optuna_n_trials": 50,
+  "optuna_sampler": "TPE",
+  "optuna_best_params": {
+    "n_estimators": 278,
+    "learning_rate": 0.014094313993387368,
+    "max_depth": 6,
+    "subsample": 0.5704621124873813,
+    "colsample_bytree": 0.9010984903770198,
+    "min_child_weight": 1,
+    "gamma": 4.9344346830025865,
+    "reg_alpha": 0.7264803074826727,
+    "reg_lambda": 0.0009853225172032562
+  },
+  "oot_cutoff_date": "2025-11-01",
+  "oot_train_n": 1575,
+  "oot_test_n": 425,
+  "mlflow_experiment": "Parcl_Buyer_Segmentation_v3",
+  "mlflow_final_run_id": "4c0ec0f365f8440ebc82cb27bcf90ba1",
+  "leakage_status": "CLEAN \u2014 investment_score rebuilt without target",
+  "segments": {
+    "C3": {
+      "name": "Corporate Buyers",
+      "color": "#E63946"
+    },
+    "C2": {
+      "name": "First-Time Buyers",
+      "color": "#1D3557"
+    },
+    "C4": {
+      "name": "Luxury Investors",
+      "color": "#F4A261"
+    },
+    "C1": {
+      "name": "Global Investors",
+      "color": "#2D6A4F"
+    }
+  },
+  "cluster_features": [
+    "log_avg_price",
+    "avg_price_psf",
+    "age_group",
+    "satisfaction",
+    "loan_flag",
+    "corp_flag",
+    "n_properties",
+    "rfm_total",
+    "log_recency"
+  ],
+  "pred_features": [
+    "age",
+    "satisfaction",
+    "loan_flag",
+    "corp_flag",
+    "gender_flag",
+    "avg_price_psf",
+    "log_avg_area",
+    "log_avg_price",
+    "rfm_total",
+    "recency_days",
+    "n_properties",
+    "cluster_km",
+    "country_enc",
+    "referral_enc",
+    "unit_enc"
+  ],
+  "inv_score_weights": {
+    "inv_score_price": 0.3,
+    "inv_score_area": 0.2,
+    "inv_score_sat": 0.15,
+    "inv_score_rfm": 0.2,
+    "inv_score_noloan": 0.1,
+    "inv_score_nprop": 0.05
+  },
+  "pfi_top5": [
+    {
+      "feature": "log_avg_price",
+      "importance": 0.050341443847651476
+    },
+    {
+      "feature": "age",
+      "importance": 0.03626838073434886
+    },
+    {
+      "feature": "log_avg_area",
+      "importance": 0.034140960543179485
+    },
+    {
+      "feature": "avg_price_psf",
+      "importance": 0.025918425249234447
+    },
+    {
+      "feature": "recency_days",
+      "importance": 0.012205883791689912
+    }
+  ]
+}

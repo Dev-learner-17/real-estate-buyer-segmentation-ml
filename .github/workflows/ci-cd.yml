@@ -1,0 +1,56 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+          
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff black mypy pytest pytest-cov
+          pip install -r requirements.txt
+          pip install streamlit-authenticator fastapi uvicorn
+          
+      - name: Format with Black
+        run: black --check .
+        
+      - name: Lint with Ruff
+        run: ruff check .
+        
+      - name: Type check with mypy
+        run: mypy .
+        
+      - name: Run Pytest
+        run: pytest tests/ --cov=utils --cov=components --cov=auth --cov=api --cov-report=xml --cov-fail-under=90
+
+  docker-build:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Build Docker Image
+        run: docker build -t parcl-dashboard:test .
+        
+      - name: Test Container Startup
+        run: |
+          docker run -d -p 8501:8501 --name dashboard-test parcl-dashboard:test
+          sleep 10
+          curl -f http://localhost:8501/_stcore/health || exit 1
+          docker stop dashboard-test

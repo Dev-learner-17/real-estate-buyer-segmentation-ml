@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parcl-dashboard"
+version = "3.0.1"
+description = "Parcl Real Estate Buyer Intelligence Platform"
+requires-python = ">=3.10"
+dependencies = [
+    "streamlit>=1.30.0",
+    "pandas",
+    "numpy",
+    "plotly",
+    "scikit-learn",
+    "xgboost",
+    "fpdf2",
+    "scipy",
+    "streamlit-authenticator",
+    "pyyaml",
+    "fastapi",
+    "uvicorn",
+    "pydantic"
+]
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q --cov=utils --cov=components"
+testpaths = [
+    "tests",
+]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.black]
+line-length = 100
+target-version = ['py310']
+include = '\.pyi?$'

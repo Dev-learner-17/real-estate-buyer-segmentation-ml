@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: parcl_dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+      - API_URL=http://fastapi:8000
+    depends_on:
+      - fastapi
+    restart: unless-stopped
+    volumes:
+      - ./logs:/app/logs
+
+  fastapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: parcl_api
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+    restart: unless-stopped
+    volumes:
+      - ./logs:/app/logs

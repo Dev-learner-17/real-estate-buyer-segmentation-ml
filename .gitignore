@@ -1,0 +1,33 @@
+# Virtual environments and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+wheels/
+
+# IDE & OS files
+.idea/
+.vscode/
+.DS_Store
+*.swp
+*.swo
+
+# Testing and Type checking
+.pytest_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+
+# Experiment tracking & Logs
+mlruns/
+*.log
+mlflow.db
+logs/
+data_after_running/logs/
+data_after_running/mlflow.db
+
+# Local miscellaneous & draft folder (Kept local, excluded from Git)
+extra/
