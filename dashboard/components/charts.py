@@ -97,12 +97,10 @@ def segment_revenue_bar(seg_df: pd.DataFrame) -> go.Figure:
 def segment_heatmap(heatmap_df: pd.DataFrame) -> go.Figure:
     """Z-score heatmap of segment × feature profiles."""
     df = heatmap_df.copy()
-    if "segment_name" not in df.columns and "segment" in df.columns:
-        df = df.rename(columns={"segment": "segment_name"})
-    if "segment_name" not in df.columns:
-        return go.Figure().update_layout(**_layout(title="Segment Profile Heatmap (Data Missing)"))
-    segs = df["segment_name"].tolist()
-    feats = [c for c in df.columns if c != "segment_name"]
+    # Check for correct column name
+    seg_col = "segment_name" if "segment_name" in df.columns else "segment"
+    segs = df[seg_col].tolist()
+    feats = [c for c in df.columns if c != seg_col]
     z = df[feats].values
     fig = go.Figure(
         go.Heatmap(
@@ -124,15 +122,13 @@ def segment_heatmap(heatmap_df: pd.DataFrame) -> go.Figure:
 def radar_chart(radar_df: pd.DataFrame) -> go.Figure:
     """Multi-segment radar/spider chart."""
     df = radar_df.copy()
-    if "segment_name" not in df.columns and "segment" in df.columns:
-        df = df.rename(columns={"segment": "segment_name"})
-    if "segment_name" not in df.columns:
-        return go.Figure().update_layout(**_layout(title="Segment Profile Radar (Data Missing)"))
-    feat_cols = [c for c in df.columns if c != "segment_name"]
+    # Check for correct column name (CSV uses 'segment', not 'segment_name')
+    seg_col = "segment_name" if "segment_name" in df.columns else "segment"
+    feat_cols = [c for c in df.columns if c != seg_col]
     labels = feat_cols + [feat_cols[0]]
     fig = go.Figure()
     for _, row in df.iterrows():
-        seg = row["segment_name"]
+        seg = row[seg_col]  # ✅ Use detected column
         vals = [row[c] for c in feat_cols] + [row[feat_cols[0]]]
         color = SEGMENT_COLORS.get(seg, "#888")
         fig.add_trace(
@@ -223,12 +219,10 @@ def country_bar(country_df: pd.DataFrame, x_col: str, title: str) -> go.Figure:
 
 
 def country_segment_stacked(cs_df: pd.DataFrame) -> go.Figure:
+    # Calculate percentages by country
     df = cs_df.copy()
-    if "segment_name" not in df.columns and "segment" in df.columns:
-        df = df.rename(columns={"segment": "segment_name"})
-    if "pct" not in df.columns and "count" in df.columns:
-        if "country" in df.columns:
-            df["pct"] = df.groupby("country")["count"].transform(lambda x: x / x.sum() * 100).fillna(0)
+    df['pct'] = df.groupby('country')['count'].transform(lambda x: (x / x.sum()) * 100)
+    
     fig = go.Figure()
     for seg, color in SEGMENT_COLORS.items():
         sub = df[df["segment_name"] == seg]

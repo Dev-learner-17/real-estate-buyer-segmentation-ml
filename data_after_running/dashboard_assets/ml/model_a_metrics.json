@@ -26,5 +26,5 @@
     "LightGBM": 0.9391754385681292
   },
   "leakage_check": "CLEAN \u2014 price_per_sqft removed (derived from target)",
-  "generated_at": "2026-07-25T11:39:16.119888"
+  "generated_at": "2026-07-25T14:52:12.113273"
 }
