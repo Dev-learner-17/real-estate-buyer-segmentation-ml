@@ -41,6 +41,7 @@ COPY --chown=parcl_user:parcl . .
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
     STREAMLIT_SERVER_PORT=8501 \
     STREAMLIT_SERVER_ADDRESS=0.0.0.0
 
@@ -53,4 +54,4 @@ HEALTHCHECK CMD curl --fail http://localhost:8501/_stcore/health || exit 1
 # Switch to non-root user
 USER parcl_user
 
-CMD ["streamlit", "run", "app.py"]
+CMD ["streamlit", "run", "dashboard/app.py"]
