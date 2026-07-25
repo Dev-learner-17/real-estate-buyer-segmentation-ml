@@ -221,8 +221,8 @@ def country_bar(country_df: pd.DataFrame, x_col: str, title: str) -> go.Figure:
 def country_segment_stacked(cs_df: pd.DataFrame) -> go.Figure:
     # Calculate percentages by country
     df = cs_df.copy()
-    df['pct'] = df.groupby('country')['count'].transform(lambda x: (x / x.sum()) * 100)
-    
+    df["pct"] = df.groupby("country")["count"].transform(lambda x: (x / x.sum()) * 100)
+
     fig = go.Figure()
     for seg, color in SEGMENT_COLORS.items():
         sub = df[df["segment_name"] == seg]
